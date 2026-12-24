@@ -543,6 +543,14 @@ class MainViewModel
             Log.i(
                 "$TAG Account monitoring is now [${if (monitorAccount) "enabled" else "disabled"}]"
             )
+            if (enable) {
+                // Account may have been registered while monitoring was disabled (during assistant)
+                coreContext.postOnCoreThread { core ->
+                    if (core.defaultAccount?.state == RegistrationState.Ok && !firstAccountRegistered) {
+                        triggerNativeAddressBookImport()
+                    }
+                }
+            }
         } else {
             Log.i(
                 "$TAG Account monitoring is already [${if (monitorAccount) "enabled" else "disabled"}], nothing to do"

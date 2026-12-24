@@ -35,6 +35,7 @@ import android.view.animation.AnimationUtils
 import android.widget.PopupWindow
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.UiThread
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.databinding.DataBindingUtil
@@ -162,7 +163,11 @@ class ContactsListFragment : AbstractMainFragment() {
         }
 
         listViewModel.contactsList.observe(viewLifecycleOwner) {
-            allContactsAdapter.submitList(it)
+            allContactsAdapter.showDepartments = !listViewModel.selectedCompany.isNullOrEmpty()
+            allContactsAdapter.submitList(it) {
+                // Letters & departments headers depend on previous item, which may have changed
+                allContactsAdapter.notifyItemRangeChanged(0, allContactsAdapter.itemCount)
+            }
 
             // Wait for adapter to have items before setting it in the RecyclerView,
             // otherwise scroll position isn't retained
@@ -338,16 +343,21 @@ class ContactsListFragment : AbstractMainFragment() {
             listViewModel.selectCompany(null)
         }
 
-        allContactsAdapter.showDepartments = !listViewModel.selectedCompany.isNullOrEmpty()
         binding.companyChipGroup.removeAllViews()
         for ((company, label) in filters) {
             val chip = Chip(requireContext())
             chip.id = View.generateViewId()
             chip.text = label
             chip.isCheckable = true
+            chip.isCheckedIconVisible = false
+            chip.chipBackgroundColor =
+                AppCompatResources.getColorStateList(requireContext(), R.color.company_chip_background_color)
+            chip.setTextColor(
+                AppCompatResources.getColorStateList(requireContext(), R.color.company_chip_label_color)
+            )
+            chip.chipStrokeWidth = 0f
             chip.isChecked = company == listViewModel.selectedCompany
             chip.setOnClickListener {
-                allContactsAdapter.showDepartments = !company.isNullOrEmpty()
                 listViewModel.selectCompany(company)
             }
             binding.companyChipGroup.addView(chip)

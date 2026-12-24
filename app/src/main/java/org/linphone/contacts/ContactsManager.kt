@@ -457,6 +457,13 @@ class ContactsManager
         }
 
         val username = address.username
+        // PBX may use its IP address instead of its domain in caller's SIP address
+        val foundInDirectory = CompanyDirectory.findByExtension(coreContext.core, username)
+        if (foundInDirectory != null) {
+            Log.i("$TAG Found friend [${foundInDirectory.name}] in company directory using extension [$username]")
+            return foundInDirectory
+        }
+
         val sipUri = LinphoneUtils.getAddressAsCleanStringUriOnly(address)
         // Start an async query in Magic Search in case LDAP or remote CardDAV is configured
         val remoteContactDirectories = coreContext.core.remoteContactDirectories

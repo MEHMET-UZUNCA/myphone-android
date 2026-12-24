@@ -4,6 +4,8 @@
 [sip]
 #password is needed to authenticate to the company directory
 store_ha1_passwd=0
+#PBX decides how long the phone rings (ring groups, queues...)
+inc_timeout=180
 contact="MyPhone" <sip:myphone@unknown-host>
 use_ipv6=1
 keepalive_period=30000

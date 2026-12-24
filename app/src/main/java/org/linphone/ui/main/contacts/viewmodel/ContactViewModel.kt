@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 import org.linphone.LinphoneApplication.Companion.coreContext
 import org.linphone.LinphoneApplication.Companion.corePreferences
 import org.linphone.R
+import org.linphone.contacts.CompanyDirectory
 import org.linphone.contacts.ContactsManager
 import org.linphone.contacts.getListOfSipAddressesAndPhoneNumbers
 import org.linphone.core.Address
@@ -91,6 +92,8 @@ class ContactViewModel
     val isStored = MutableLiveData<Boolean>()
 
     val isReadOnly = MutableLiveData<Boolean>()
+
+    val isFromCompanyDirectory = MutableLiveData<Boolean>()
 
     val isNative = MutableLiveData<Boolean>()
 
@@ -320,7 +323,10 @@ class ContactViewModel
         // Do not show edit contact button for contacts not stored in a FriendList or
         // if they are in a temporary one (for example if they are from a remote directory such as LDAP or CardDAV)
         isStored.postValue(!coreContext.contactsManager.isContactTemporary(friend))
-        isReadOnly.postValue(friend.isReadOnly)
+        val fromDirectory = CompanyDirectory.isFromDirectory(friend)
+        isFromCompanyDirectory.postValue(fromDirectory)
+        // Company directory can only be modified on the PBX
+        isReadOnly.postValue(friend.isReadOnly || fromDirectory)
         isNative.postValue(!friend.nativeUri.isNullOrEmpty())
 
         contact.value?.destroy()

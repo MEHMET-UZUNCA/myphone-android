@@ -6,6 +6,7 @@ Varsayılan sunucu: `sip.rockshotel.com`, port `1453`, taşıma `UDP`.
 1. **Settings → Asterisk SIP Settings → SIP Settings [chan_pjsip]**
 2. `udp - 0.0.0.0 - All` = **Yes**, **Port to Listen On** = `1453`
 3. *General* sekmesi: **External Address** = santralin dış IP'si, **Local Networks** = otel ağları
+   > Bu ayar yanlışsa arama bağlanır ama **ses gelmez** ya da arama yaklaşık 30 saniyede kapanır.
 4. Kaydedin, **Apply Config**, sonra konsolda `fwconsole restart`
 
 > Port değişince mevcut masa telefonları ve diğer SIP cihazları da 1453 portuna ayarlanmalıdır.
@@ -15,7 +16,7 @@ Varsayılan sunucu: `sip.rockshotel.com`, port `1453`, taşıma `UDP`.
 1. **Applications → Extensions → Add Extension → Add New SIP [chan_pjsip] Extension**
 2. **User Extension** = dahili (uygulamadaki *Kullanıcı adı*), **Secret** = uygulamadaki *Şifre*
 3. *Advanced*: **Media Encryption** = None, **Direct Media** = No, **Rewrite Contact** = Yes, **RTP Symmetric** = Yes, **Force rport** = Yes
-4. Aynı kişi birden çok cihaz kullanacaksa **Max Contacts** değerini artırın
+4. Tek cihaz için **Max Contacts** = 1 ve **Remove Existing** = Yes. Aynı kişi birden çok cihaz kullanacaksa Max Contacts değerini artırın
 
 ## 3. Otel / Casino ve departmanlar
 **Admin → User Management** ekranında her kişinin *User Details* bölümünde:

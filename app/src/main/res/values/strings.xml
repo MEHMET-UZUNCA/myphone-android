@@ -54,6 +54,7 @@
     <string name="pbx_address">PBX address</string>
     <string name="company_directory_filter_all">All</string>
     <string name="company_directory_filter_phone">Phone contacts</string>
+    <string name="company_directory_department">Department:</string>
     <string name="company_directory_no_department">Other</string>
     <string name="company_directory_sync_error_toast">Company directory could not be updated</string>
     <string name="username">Username</string>

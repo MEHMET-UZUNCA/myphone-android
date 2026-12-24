@@ -290,6 +290,10 @@ class ThirdPartySipAccountLoginViewModel
             }
             Log.i("$TAG Created proxy server SIP address [${proxyServerAddress?.asStringUriOnly()}]")
             accountParams.serverAddress = proxyServerAddress
+            if (outboundProxyAddress == null) {
+                // Always go through the PBX, even when calling back an address containing its IP and not the SIP port
+                accountParams.isOutboundProxyEnabled = true
+            }
             Log.i("$TAG Is outbound proxy enabled ? [${accountParams.isOutboundProxyEnabled}]")
 
             val prefix = internationalPrefix.value.orEmpty().trim()

@@ -53,14 +53,15 @@ class ContactAvatarModel
 
     val isStored = friend.inList()
 
-    val isReadOnly = friend.isReadOnly
-
     val isNative = !friend.nativeUri.isNullOrEmpty()
 
     val isFavourite = MutableLiveData<Boolean>()
 
     // Company & department, only for contacts from the company directory
     val isFromCompanyDirectory = CompanyDirectory.isFromDirectory(friend)
+
+    // Company directory can only be modified on the PBX
+    val isReadOnly = friend.isReadOnly || isFromCompanyDirectory
 
     val company = if (isFromCompanyDirectory) friend.organization.orEmpty() else ""
 

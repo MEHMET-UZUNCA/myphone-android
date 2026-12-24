@@ -60,6 +60,12 @@ class CompanyDirectory {
         fun isFromDirectory(friend: Friend): Boolean {
             return friend.friendList?.displayName == FRIEND_LIST_NAME
         }
+
+        @WorkerThread
+        fun findByExtension(core: Core, extension: String?): Friend? {
+            if (extension.isNullOrEmpty()) return null
+            return core.getFriendListByName(FRIEND_LIST_NAME)?.findFriendByRefKey("$REF_KEY_PREFIX$extension")
+        }
     }
 
     private data class Entry(
@@ -86,6 +92,13 @@ class CompanyDirectory {
                     synchronize()
                 }
             }
+        }
+
+        @WorkerThread
+        override fun onDefaultAccountChanged(core: Core, account: Account?) {
+            // Upon first login, account becomes the default one after it has been registered
+            lastSyncTimestamp = 0L
+            if (account?.state == RegistrationState.Ok) synchronize()
         }
 
         @WorkerThread
