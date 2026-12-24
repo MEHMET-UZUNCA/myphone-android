@@ -401,7 +401,20 @@ class ContactsManager
     fun onNativeContactsLoaded() {
         nativeContactsLoaded = true
         Log.i("$TAG Native contacts have been loaded, cleaning avatars maps")
+        clearAvatarsAndNotify()
 
+        Log.i("$TAG Native contacts have been loaded")
+        // No longer create chat room shortcuts depending on most recents ones, create it when a message is sent or received instead
+        // ShortcutUtils.createShortcutsToChatRooms(coreContext.context)
+    }
+
+    @WorkerThread
+    fun onCompanyDirectoryUpdated() {
+        clearAvatarsAndNotify()
+    }
+
+    @WorkerThread
+    private fun clearAvatarsAndNotify() {
         knownContactsAvatarsMap.values.forEach(ContactAvatarModel::destroy)
         knownContactsAvatarsMap.clear()
         unknownContactsAvatarsMap.values.forEach(ContactAvatarModel::destroy)
@@ -411,10 +424,6 @@ class ContactsManager
         unknownRemoteContactDirectoriesContactsMap.clear()
 
         notifyContactsListChanged()
-
-        Log.i("$TAG Native contacts have been loaded")
-        // No longer create chat room shortcuts depending on most recents ones, create it when a message is sent or received instead
-        // ShortcutUtils.createShortcutsToChatRooms(coreContext.context)
     }
 
     @WorkerThread

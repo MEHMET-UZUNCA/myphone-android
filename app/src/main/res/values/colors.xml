@@ -10,8 +10,9 @@
     <color name="background_color_dark_mode">#191919</color>
     <color name="background_color_alt_dark_mode">#303030</color>
 
-    <color name="orange_main_100">#FFEACB</color>
-    <color name="orange_main_500">#FF5E00</color>
+    <!-- MyPhone brand color, name kept to ease merging linphone-android updates -->
+    <color name="orange_main_100">#D6E6FB</color>
+    <color name="orange_main_500">#1260CC</color>
 
     <color name="gray_main2_100">#EEF6F8</color>
     <color name="gray_main2_200">#DFECF2</color>

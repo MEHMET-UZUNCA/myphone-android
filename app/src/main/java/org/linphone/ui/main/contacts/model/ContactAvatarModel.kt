@@ -38,6 +38,7 @@ import org.linphone.utils.AppUtils
 import org.linphone.utils.TimestampUtils
 import androidx.core.net.toUri
 import org.linphone.LinphoneApplication.Companion.corePreferences
+import org.linphone.contacts.CompanyDirectory
 
 class ContactAvatarModel
     @WorkerThread
@@ -57,6 +58,19 @@ class ContactAvatarModel
     val isNative = !friend.nativeUri.isNullOrEmpty()
 
     val isFavourite = MutableLiveData<Boolean>()
+
+    // Company & department, only for contacts from the company directory
+    val isFromCompanyDirectory = CompanyDirectory.isFromDirectory(friend)
+
+    val company = if (isFromCompanyDirectory) friend.organization.orEmpty() else ""
+
+    val department = if (isFromCompanyDirectory) friend.jobTitle.orEmpty() else ""
+
+    val subtitle = if (isFromCompanyDirectory) {
+        listOf(friend.address?.username.orEmpty(), company, department).filter { it.isNotEmpty() }.joinToString(" · ")
+    } else {
+        ""
+    }
 
     val lastPresenceInfo = MutableLiveData<String>()
 
@@ -94,6 +108,10 @@ class ContactAvatarModel
         val picture = picturePath.value
         val otherPicture = other.picturePath.value
         if (picture != null && otherPicture != null && picture != otherPicture) {
+            return false
+        }
+
+        if (subtitle != other.subtitle) {
             return false
         }
 

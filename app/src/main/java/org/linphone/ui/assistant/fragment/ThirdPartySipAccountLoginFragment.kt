@@ -32,7 +32,6 @@ import android.widget.ArrayAdapter
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.UiThread
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -162,7 +161,8 @@ class ThirdPartySipAccountLoginFragment : GenericFragment() {
     }
 
     private fun goBack() {
-        findNavController().popBackStack()
+        // This is the first screen of the assistant, let the activity decide whether it can be left
+        requireActivity().onBackPressedDispatcher.onBackPressed()
     }
 
     private fun showOutboundProxyInfoDialog() {

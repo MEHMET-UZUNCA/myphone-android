@@ -19,6 +19,7 @@
  */
 package org.linphone.ui.main.contacts.viewmodel
 
+import androidx.annotation.AnyThread
 import androidx.annotation.UiThread
 import androidx.annotation.WorkerThread
 import androidx.lifecycle.MutableLiveData
@@ -80,6 +81,15 @@ class ContactsListViewModel
     val cardDavSynchronizationCompletedEvent: MutableLiveData<Event<Boolean>> by lazy {
         MutableLiveData()
     }
+
+    // Company directory filters: null shows everyone, "" phone contacts only, otherwise that company only
+    val companies = MutableLiveData<List<String>>()
+
+    @Volatile
+    var selectedCompany: String? = null
+        private set
+
+    private var allContacts = listOf<ContactAvatarModel>()
 
     private var previousFilter = "NotSet"
     private var domainFilter = ""
@@ -286,8 +296,41 @@ class ContactsListViewModel
     }
 
     @UiThread
+    fun selectCompany(company: String?) {
+        if (selectedCompany == company) return
+        selectedCompany = company
+        coreContext.postOnCoreThread {
+            contactsList.postValue(applyCompanyFilter(allContacts))
+        }
+    }
+
+    @AnyThread
+    private fun applyCompanyFilter(contacts: List<ContactAvatarModel>): ArrayList<ContactAvatarModel> {
+        val company = selectedCompany
+        val filtered = when {
+            company == null -> contacts
+            company.isEmpty() -> contacts.filter { !it.isFromCompanyDirectory }
+            else -> {
+                // List is already sorted by name & sort is stable, so names stay ordered in each department
+                val collator = Collator.getInstance(Locale.getDefault())
+                contacts.filter { it.company == company }
+                    .sortedWith { model1, model2 -> collator.compare(model1.department, model2.department) }
+            }
+        }
+        return ArrayList(filtered)
+    }
+
+    @UiThread
     fun refreshCardDavContacts() {
         coreContext.postOnCoreThread { core ->
+            coreContext.companyDirectory.synchronize { success ->
+                Log.i("$TAG Company directory synchronization ${if (success) "succeeded" else "failed"}")
+                if (!success) {
+                    showRedToast(R.string.company_directory_sync_error_toast, R.drawable.warning_circle)
+                }
+                cardDavSynchronizationCompletedEvent.postValue(Event(true))
+            }
+
             for (friendList in core.friendsLists) {
                 if (friendList.type == FriendList.Type.CardDAV) {
                     Log.i("$TAG Found CardDAV friend list [${friendList.displayName}], starting update")
@@ -391,7 +434,12 @@ class ContactsListViewModel
         if (favourites) {
             favouritesList.postValue(list)
         } else {
-            contactsList.postValue(list)
+            allContacts = list
+            contactsList.postValue(applyCompanyFilter(list))
+            if (currentFilter.isEmpty()) {
+                val names = list.map { it.company }.filter { it.isNotEmpty() }.distinct()
+                companies.postValue(names.sortedWith(collator))
+            }
             firstLoad = false
         }
 

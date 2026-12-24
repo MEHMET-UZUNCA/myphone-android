@@ -44,6 +44,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.chip.Chip
 import org.linphone.LinphoneApplication.Companion.coreContext
 import java.io.File
 import org.linphone.R
@@ -176,6 +177,10 @@ class ContactsListFragment : AbstractMainFragment() {
 
             Log.i("$TAG Contacts list updated with [${it.size}] items")
             listViewModel.fetchInProgress.value = false
+        }
+
+        listViewModel.companies.observe(viewLifecycleOwner) { companies ->
+            setupCompanyChips(companies)
         }
 
         listViewModel.favouritesList.observe(viewLifecycleOwner) {
@@ -314,9 +319,38 @@ class ContactsListFragment : AbstractMainFragment() {
             } else {
                 Log.i("$TAG No CardDAV friend list was found, disabling swipe to refresh")
             }
+            val accountFound = core.defaultAccount != null
             coreContext.postOnMainThread {
-                binding.contactsListSwipeRefresh.isEnabled = cardDavFriendListFound
+                // Also refreshes the company directory
+                binding.contactsListSwipeRefresh.isEnabled = cardDavFriendListFound || accountFound
             }
+        }
+    }
+
+    private fun setupCompanyChips(companies: List<String>) {
+        binding.companyChips.visibility = if (companies.isEmpty()) View.GONE else View.VISIBLE
+        val filters = listOf<Pair<String?, String>>(null to getString(R.string.company_directory_filter_all)) +
+            companies.map { it to it } +
+            listOf("" to getString(R.string.company_directory_filter_phone))
+
+        val selected = listViewModel.selectedCompany
+        if (filters.none { it.first == selected } || companies.isEmpty()) {
+            listViewModel.selectCompany(null)
+        }
+
+        allContactsAdapter.showDepartments = !listViewModel.selectedCompany.isNullOrEmpty()
+        binding.companyChipGroup.removeAllViews()
+        for ((company, label) in filters) {
+            val chip = Chip(requireContext())
+            chip.id = View.generateViewId()
+            chip.text = label
+            chip.isCheckable = true
+            chip.isChecked = company == listViewModel.selectedCompany
+            chip.setOnClickListener {
+                allContactsAdapter.showDepartments = !company.isNullOrEmpty()
+                listViewModel.selectCompany(company)
+            }
+            binding.companyChipGroup.addView(chip)
         }
     }
 

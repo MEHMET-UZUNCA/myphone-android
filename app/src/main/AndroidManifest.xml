@@ -45,12 +45,18 @@
     <!-- Needed for auto start at boot if keep alive service is enabled -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- MyPhone stays registered to the PBX without push notifications:
+    without this exemption Doze cuts the network & incoming calls are missed -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <!-- Simply to prevent "attributionTag  not declared in manifest of org.linphone" error in logs -->
     <attribution android:tag="@string/empty" android:label="@string/app_name" />
 
     <application
         android:name=".LinphoneApplication"
         android:allowBackup="true"
+        android:usesCleartextTraffic="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"

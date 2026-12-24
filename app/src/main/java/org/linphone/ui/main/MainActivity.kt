@@ -19,6 +19,9 @@
  */
 package org.linphone.ui.main
 
+import androidx.core.net.toUri
+import android.provider.Settings
+import android.os.PowerManager
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Dialog
@@ -81,6 +84,8 @@ import org.linphone.ui.sso.SingleSignOnActivity
 @UiThread
 class MainActivity : GenericActivity() {
     companion object {
+        private var batteryOptimizationExemptionRequested = false
+
         private const val TAG = "[Main Activity]"
 
         private const val DEFAULT_FRAGMENT_KEY = "default_fragment"
@@ -414,6 +419,28 @@ class MainActivity : GenericActivity() {
         }
     }
 
+    @SuppressLint("BatteryLife")
+    private fun requestBatteryOptimizationExemptionIfNeeded() {
+        if (batteryOptimizationExemptionRequested) return
+
+        val powerManager = getSystemService(POWER_SERVICE) as PowerManager
+        if (powerManager.isIgnoringBatteryOptimizations(packageName)) return
+
+        // Asked again each time the app process is started until it's granted
+        batteryOptimizationExemptionRequested = true
+        Log.w("$TAG App isn't exempted from battery optimizations, asking user for it")
+        try {
+            startActivity(
+                Intent(
+                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    "package:$packageName".toUri()
+                )
+            )
+        } catch (e: Exception) {
+            Log.e("$TAG Can't ask for battery optimization exemption: $e")
+        }
+    }
+
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
 
@@ -461,6 +488,12 @@ class MainActivity : GenericActivity() {
         super.onResume()
 
         coreContext.postOnCoreThread { core ->
+            if (core.accountList.isNotEmpty() && corePreferences.keepServiceAlive) {
+                coreContext.postOnMainThread {
+                    requestBatteryOptimizationExemptionIfNeeded()
+                }
+            }
+
             if (core.accountList.isEmpty()) {
                 Log.w("$TAG No account found, showing Assistant activity")
                 coreContext.postOnMainThread {

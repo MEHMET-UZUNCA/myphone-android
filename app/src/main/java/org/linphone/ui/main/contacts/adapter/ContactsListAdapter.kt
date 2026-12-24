@@ -50,6 +50,8 @@ class ContactsListAdapter(
         MutableLiveData()
     }
 
+    var showDepartments = false
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         if (favourites) {
             val binding: ContactFavouriteListCellBinding = DataBindingUtil.inflate(
@@ -132,7 +134,16 @@ class ContactsListAdapter(
                     ""
                 }
                 val displayLetter = previousLetter.isEmpty() || currentLetter != previousLetter
-                firstContactStartingByThatLetter = displayLetter
+                firstContactStartingByThatLetter = displayLetter && !showDepartments
+
+                val previousDepartment = if (previousItem >= 0) getItem(previousItem).department else null
+                departmentHeader = if (showDepartments && contactModel.department != previousDepartment) {
+                    contactModel.department.ifEmpty {
+                        root.context.getString(R.string.company_directory_no_department)
+                    }
+                } else {
+                    ""
+                }
 
                 executePendingBindings()
             }

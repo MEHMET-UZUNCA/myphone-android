@@ -64,7 +64,7 @@
                     android:layout_marginStart="16dp"
                     android:layout_marginEnd="16dp"
                     android:labelFor="@id/username"
-                    android:text="@{@string/username + `*`}"
+                    android:text="@{@string/pbx_extension + `*`}"
                     app:layout_constraintTop_toBottomOf="@id/title"
                     app:layout_constraintStart_toStartOf="@id/username"/>
 
@@ -82,7 +82,7 @@
                     android:textColor="?attr/color_main2_600"
                     android:background="@drawable/edit_text_background"
                     android:inputType="text"
-                    android:hint="@string/username"
+                    android:hint="@string/pbx_extension"
                     app:layout_constraintWidth_max="@dimen/text_input_max_width"
                     app:layout_constraintTop_toBottomOf="@id/username_label"
                     app:layout_constraintStart_toStartOf="parent"
@@ -144,8 +144,8 @@
                     android:layout_marginStart="16dp"
                     android:layout_marginEnd="16dp"
                     android:labelFor="@id/domain"
-                    android:text="@{@string/sip_address_domain + `*`, default=`Domain*`}"
-                    app:layout_constraintTop_toBottomOf="@id/password"
+                    android:text="@{@string/pbx_address + `*`, default=`Domain*`}"
+                    app:layout_constraintTop_toBottomOf="@id/advanced_settings"
                     app:layout_constraintStart_toStartOf="@id/domain"/>
 
                 <androidx.appcompat.widget.AppCompatEditText
@@ -162,7 +162,7 @@
                     android:textColor="?attr/color_main2_600"
                     android:background="@drawable/edit_text_background"
                     android:inputType="text|textUri"
-                    android:hint="@string/sip_address_domain"
+                    android:hint="@string/pbx_address"
                     app:layout_constraintWidth_max="@dimen/text_input_max_width"
                     app:layout_constraintTop_toBottomOf="@id/domain_label"
                     app:layout_constraintStart_toStartOf="parent"
@@ -260,13 +260,13 @@
                     android:background="@drawable/squircle_transparent_button_background"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/transport"/>
+                    app:layout_constraintTop_toBottomOf="@id/password"/>
 
                 <androidx.constraintlayout.widget.Group
                     android:id="@+id/advanced_settings_group"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:constraint_referenced_ids="authentication_id_label, authentication_id, proxy_label, proxy, outbound_proxy_label, outbound_proxy, outbound_proxy_tooltip"
+                    app:constraint_referenced_ids="domain_label, domain, display_name_label, display_name, transport_label, transport, transport_caret, authentication_id_label, authentication_id, proxy_label, proxy, outbound_proxy_label, outbound_proxy, outbound_proxy_tooltip"
                     android:visibility="@{viewModel.expandAdvancedSettings ? View.VISIBLE : View.GONE, default=gone}" />
 
                 <androidx.appcompat.widget.AppCompatTextView
@@ -279,7 +279,7 @@
                     android:layout_marginEnd="16dp"
                     android:labelFor="@id/authentication_id"
                     android:text="@string/authentication_id"
-                    app:layout_constraintTop_toBottomOf="@id/advanced_settings"
+                    app:layout_constraintTop_toBottomOf="@id/transport"
                     app:layout_constraintStart_toStartOf="@id/authentication_id"/>
 
                 <androidx.appcompat.widget.AppCompatEditText

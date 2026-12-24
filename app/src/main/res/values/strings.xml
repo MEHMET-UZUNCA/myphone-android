@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 
 <!DOCTYPE resources [
-    <!ENTITY appName "Linphone">
+    <!ENTITY appName "MyPhone">
 ]>
 
 <resources>
@@ -29,8 +29,8 @@
     <string name="emoji_tear" translatable="false">😢</string>
 
     <string name="help_about_open_source_licenses_title" translatable="false">GNU General Public License v3.0</string>
-    <string name="help_about_open_source_licenses_subtitle" translatable="false">© Belledonne Communications 2010-2025</string>
-    <string name="help_advanced_send_debug_logs_email_address" translatable="false">linphone-android@belledonne-communications.com</string>
+    <string name="help_about_open_source_licenses_subtitle" translatable="false">Based on Linphone (© Belledonne Communications), GNU GPL v3</string>
+    <string name="help_advanced_send_debug_logs_email_address" translatable="false"></string>
 
     <string name="website_contact_url" translatable="false">https://linphone.org/contact</string>
     <string name="website_download_url" translatable="false">https://linphone.org/linphone-softphone</string>
@@ -50,6 +50,12 @@
     <string name="device_id">Device ID</string>
     <string name="sip_address_display_name">Display name</string>
     <string name="sip_address_domain">Domain</string>
+    <string name="pbx_extension">Username</string>
+    <string name="pbx_address">PBX address</string>
+    <string name="company_directory_filter_all">All</string>
+    <string name="company_directory_filter_phone">Phone contacts</string>
+    <string name="company_directory_no_department">Other</string>
+    <string name="company_directory_sync_error_toast">Company directory could not be updated</string>
     <string name="username">Username</string>
     <string name="authentication_id">Authentication ID (if different)</string>
     <string name="password">Password</string>
@@ -160,7 +166,7 @@
     <string name="assistant_scan_qr_code">Scan QR code</string>
     <string name="assistant_qr_code_invalid_toast">Invalid QR code!</string>
     <string name="assistant_login_third_party_sip_account">Use a third party SIP account</string>
-    <string name="assistant_login_third_party_sip_account_title">Third party SIP account</string>
+    <string name="assistant_login_third_party_sip_account_title">MyPhone</string>
     <string name="assistant_login_using_single_sign_on">Single sign on</string>
     <string name="assistant_login_cant_parse_address_toast">SIP address is invalid!</string>
     <string name="assistant_login_address_without_username_toast">SIP address doesn\'t contains a username!</string>
@@ -425,7 +431,7 @@
     <string name="manage_account_device_remove">Remove</string>
     <string name="manage_account_device_last_connection">Last connection:</string>
     <string name="manage_account_dialog_remove_account_title">Sign out of your account?</string>
-    <string name="manage_account_dialog_remove_account_message">If you wish to delete your account permanently, go to: https://sip.linphone.org</string>
+    <string name="manage_account_dialog_remove_account_message">To remove your account permanently, contact your system administrator.</string>
     <string name="manage_account_outbound_proxy">Outbound SIP Proxy</string>
     <string name="manage_account_dialog_outbound_proxy_help_message">If this field is filled, the outbound proxy will be enabled automatically. Leave it empty to disable it.</string>
 

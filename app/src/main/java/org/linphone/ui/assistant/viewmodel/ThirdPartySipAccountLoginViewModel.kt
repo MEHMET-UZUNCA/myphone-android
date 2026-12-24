@@ -24,6 +24,7 @@ import androidx.annotation.WorkerThread
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import java.util.Locale
+import org.linphone.BuildConfig
 import org.linphone.LinphoneApplication.Companion.coreContext
 import org.linphone.LinphoneApplication.Companion.corePreferences
 import org.linphone.R
@@ -154,7 +155,13 @@ class ThirdPartySipAccountLoginViewModel
         availableTransports.add(TransportType.Tls.name.uppercase(Locale.getDefault()))
 
         coreContext.postOnCoreThread {
-            domain.postValue(corePreferences.thirdPartySipAccountDefaultDomain)
+            val defaultDomain = corePreferences.thirdPartySipAccountDefaultDomain
+            val withPort = if (defaultDomain == BuildConfig.SIP_DOMAIN && defaultDomain.isNotEmpty()) {
+                "$defaultDomain:${BuildConfig.SIP_PORT}"
+            } else {
+                defaultDomain
+            }
+            domain.postValue(withPort)
 
             val defaultTransport = corePreferences.thirdPartySipAccountDefaultTransport.uppercase(
                 Locale.getDefault()
@@ -184,10 +191,14 @@ class ThirdPartySipAccountLoginViewModel
             }
             val domainAddress = Factory.instance().createAddress("sip:$domainWithoutSip")
             val port = domainAddress?.port ?: -1
-            if (port != -1) {
+            if (port > 0) {
                 Log.w("$TAG It seems a port [$port] was set in the domain [$domainValue], removing it from SIP identity but setting it to proxy server URI")
             }
             val domain = domainAddress?.domain ?: domainWithoutSip
+            if (domainAddress != null && domainAddress.port <= 0 && domain == BuildConfig.SIP_DOMAIN) {
+                Log.i("$TAG No port set in the domain, using PBX default one [${BuildConfig.SIP_PORT}]")
+                domainAddress.port = BuildConfig.SIP_PORT
+            }
 
             // Allow to enter SIP identity instead of simply username
             // in case identity domain doesn't match proxy domain
@@ -297,6 +308,12 @@ class ThirdPartySipAccountLoginViewModel
                     accountParams.internationalPrefixIsoCountryCode = isoCountryCode
                 }
             }
+
+            // Otherwise a prefix would be added to PBX extensions
+            accountParams.useInternationalPrefixForCallsAndChats = false
+
+            // FreePBX "My Voicemail" feature code, used when long pressing 1 on the dialpad
+            accountParams.voicemailAddress = Factory.instance().createAddress("sip:*97@$domain")
 
             newlyCreatedAccount = core.createAccount(accountParams)
 

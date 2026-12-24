@@ -105,7 +105,7 @@ class CorePreferences
 
     @get:AnyThread @set:WorkerThread
     var keepServiceAlive: Boolean
-        get() = config.getBool("app", "keep_service_alive", false)
+        get() = config.getBool("app", "keep_service_alive", true)
         set(value) {
             config.setBool("app", "keep_service_alive", value)
         }
@@ -453,11 +453,11 @@ class CorePreferences
 
     @get:AnyThread
     val thirdPartySipAccountDefaultTransport: String
-        get() = config.getString("ui", "assistant_third_party_sip_account_transport", "tls")!!
+        get() = config.getString("ui", "assistant_third_party_sip_account_transport", BuildConfig.SIP_TRANSPORT)!!
 
     @get:AnyThread
     val thirdPartySipAccountDefaultDomain: String
-        get() = config.getString("ui", "assistant_third_party_sip_account_domain", "")!!
+        get() = config.getString("ui", "assistant_third_party_sip_account_domain", BuildConfig.SIP_DOMAIN)!!
 
     @get:AnyThread
     val assistantDirectlyGoToThirdPartySipAccountLogin: Boolean

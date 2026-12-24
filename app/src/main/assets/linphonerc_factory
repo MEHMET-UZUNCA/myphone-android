@@ -24,8 +24,6 @@ chat_messages_aggregation=1
 update_presence_model_timestamp_before_publish_expires_refresh=1
 
 [sound]
-#remove this property for any application that is not Linphone public version itself
-ec_calibrator_cool_tones=1
 disable_ringing=0
 
 [audio]

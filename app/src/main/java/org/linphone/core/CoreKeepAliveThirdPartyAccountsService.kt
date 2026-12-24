@@ -19,9 +19,11 @@
  */
 package org.linphone.core
 
+import android.annotation.SuppressLint
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.annotation.MainThread
 import org.linphone.LinphoneApplication.Companion.coreContext
 import org.linphone.core.tools.Log
@@ -32,9 +34,24 @@ class CoreKeepAliveThirdPartyAccountsService : Service() {
         private const val TAG = "[Core Keep Alive Third Party Accounts Service]"
     }
 
+    // Keeps the CPU running so SIP keep-alive & REGISTER refresh timers are always triggered on time,
+    // otherwise router's NAT binding may expire while device is asleep and incoming calls would be lost
+    private var wakeLock: PowerManager.WakeLock? = null
+
+    @SuppressLint("WakelockTimeout")
     override fun onCreate() {
         super.onCreate()
         Log.i("$TAG Created")
+
+        val powerManager = getSystemService(POWER_SERVICE) as PowerManager
+        wakeLock = powerManager.newWakeLock(
+            PowerManager.PARTIAL_WAKE_LOCK,
+            "$packageName:keep_alive"
+        ).apply {
+            setReferenceCounted(false)
+            acquire()
+        }
+        Log.i("$TAG Wake lock acquired")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -50,6 +67,8 @@ class CoreKeepAliveThirdPartyAccountsService : Service() {
 
     override fun onDestroy() {
         Log.i("$TAG onDestroy")
+        wakeLock?.release()
+        wakeLock = null
         coreContext.notificationsManager.onKeepAliveServiceDestroyed()
         super.onDestroy()
     }

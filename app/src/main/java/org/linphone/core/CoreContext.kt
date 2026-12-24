@@ -49,6 +49,7 @@ import org.linphone.BuildConfig
 import org.linphone.LinphoneApplication.Companion.coreContext
 import org.linphone.LinphoneApplication.Companion.corePreferences
 import org.linphone.compatibility.Compatibility
+import org.linphone.contacts.CompanyDirectory
 import org.linphone.contacts.ContactsManager
 import org.linphone.core.tools.Log
 import org.linphone.notifications.NotificationsManager
@@ -74,6 +75,8 @@ class CoreContext
     }
 
     val contactsManager = ContactsManager()
+
+    val companyDirectory = CompanyDirectory()
 
     val notificationsManager = NotificationsManager(context)
 
@@ -733,7 +736,7 @@ class CoreContext
             Log.i("$TAG Adding path [$path] to list of directories from which Core is allowed to delete files from")
         }
 
-        val currentVersion = BuildConfig.VERSION_CODE
+        val currentVersion = BuildConfig.LINPHONE_BASE_VERSION_CODE
         val oldVersion = corePreferences.linphoneConfigurationVersion
         Log.w("$TAG Current configuration version is [$oldVersion]")
 
@@ -776,11 +779,6 @@ class CoreContext
                 }
             }
 
-            if (core.logCollectionUploadServerUrl.isNullOrEmpty()) {
-                Log.w("$TAG Logs sharing server URL not set, fixing that")
-                core.logCollectionUploadServerUrl = "https://files.linphone.org/http-file-transfer-server/hft.php"
-            }
-
             corePreferences.linphoneConfigurationVersion = currentVersion
             Log.w(
                 "$TAG Core configuration updated to version [${corePreferences.linphoneConfigurationVersion}]"
@@ -803,6 +801,7 @@ class CoreContext
         }
 
         contactsManager.onCoreStarted(core)
+        companyDirectory.onCoreStarted(core)
         telecomManager.onCoreStarted(core)
         notificationsManager.onCoreStarted(core, oldVersion < 600000) // Re-create channels when migrating from a non 6.0 version
         Log.i("$TAG Started contacts, telecom & notifications managers")
@@ -831,6 +830,7 @@ class CoreContext
     private fun onCoreStopped() {
         Log.w("$TAG Core is being shut down, notifying managers so they can remove their listeners and do some cleanup if needed")
         contactsManager.onCoreStopped(core)
+        companyDirectory.onCoreStopped(core)
         telecomManager.onCoreStopped(core)
         notificationsManager.onCoreStopped(core)
     }

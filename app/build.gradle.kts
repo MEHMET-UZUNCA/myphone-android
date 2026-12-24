@@ -2,7 +2,6 @@ import com.android.build.gradle.internal.tasks.factory.dependsOn
 import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsPlugin
 import com.google.gms.googleservices.GoogleServicesPlugin
-import java.io.BufferedReader
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -14,7 +13,7 @@ plugins {
     alias(libs.plugins.navigation)
 }
 
-val packageName = "org.linphone"
+val packageName = "com.rockshotel.myphone"
 val useDifferentPackageNameForDebugBuild = false
 
 val sdkPath = providers.gradleProperty("LinphoneSdkBuildDir").get()
@@ -37,50 +36,10 @@ if (crashlyticsAvailable) {
     println("Crashlytics has been disabled because either google-services.json file wasn't found or local Linphone SDK build folder isn't configured")
 }
 
-var gitVersion = "6.2.13"
-var gitBranch = ""
-try {
-    val gitDescribe = ProcessBuilder()
-        .command("git", "describe", "--abbrev=0")
-        .directory(project.rootDir)
-        .start()
-        .inputStream.bufferedReader().use(BufferedReader::readText)
-        .trim()
-    println("Git describe: $gitDescribe")
-
-    val gitCommitsCount = ProcessBuilder()
-        .command("git", "rev-list", "$gitDescribe..HEAD", "--count")
-        .directory(project.rootDir)
-        .start()
-        .inputStream.bufferedReader().use(BufferedReader::readText)
-        .trim()
-    println("Git commits count: $gitCommitsCount")
-
-    val gitCommitHash = ProcessBuilder()
-        .command("git", "rev-parse", "--short", "HEAD")
-        .directory(project.rootDir)
-        .start()
-        .inputStream.bufferedReader().use(BufferedReader::readText)
-        .trim()
-    println("Git commit hash: $gitCommitHash")
-
-    gitBranch = ProcessBuilder()
-        .command("git", "name-rev", "--name-only", "HEAD")
-        .directory(project.rootDir)
-        .start()
-        .inputStream.bufferedReader().use(BufferedReader::readText)
-        .trim()
-    println("Git branch name: $gitBranch")
-
-    gitVersion =
-        if (gitCommitsCount.toInt() == 0) {
-            gitDescribe
-        } else {
-            "$gitDescribe.$gitCommitsCount+$gitCommitHash"
-        }
-} catch (e: Exception) {
-    println("Git not found [$e], using $gitVersion")
-}
+// MyPhone has its own version, independent from the linphone-android release it is based on
+val linphoneBaseVersionCode = 602013 // linphone-android 6.2.13, drives upstream configuration migrations
+val gitVersion = "1.0.0"
+val gitBranch = "myphone"
 println("Computed git version: $gitVersion")
 
 configurations {
@@ -106,14 +65,22 @@ android {
         applicationId = packageName
         minSdk = 28 // Android 9 (Pie)
         targetSdk = 37 // Android 17 (Cinnamon Bun)
-        versionCode = 602013 // 6.02.013
-        versionName = "6.2.13"
+        versionCode = 1
+        versionName = gitVersion
+
+        // PBX defaults, see gradle.properties
+        buildConfigField("int", "LINPHONE_BASE_VERSION_CODE", linphoneBaseVersionCode.toString())
+        buildConfigField("String", "SIP_DOMAIN", "\"${providers.gradleProperty("MyPhoneSipDomain").get()}\"")
+        buildConfigField("String", "DIRECTORY_URL", "\"${providers.gradleProperty("MyPhoneDirectoryUrl").get()}\"")
+        buildConfigField("int", "SIP_PORT", providers.gradleProperty("MyPhoneSipPort").get())
+        buildConfigField("String", "SIP_TRANSPORT", "\"${providers.gradleProperty("MyPhoneSipTransport").get()}\"")
 
         manifestPlaceholders["appAuthRedirectScheme"] = packageName
 
         ndk {
             //noinspection ChromeOsAbiSupport
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+            // Use -PMyPhoneAbis=x86_64 to build for an emulator
+            abiFilters += (providers.gradleProperty("MyPhoneAbis").orNull ?: "armeabi-v7a,arm64-v8a").split(",")
         }
     }
 
@@ -122,7 +89,7 @@ android {
         variant.outputs
             .map { it as com.android.build.gradle.internal.api.BaseVariantOutputImpl }
             .forEach { output ->
-                output.outputFileName = "linphone-android-${variant.buildType.name}-$gitVersion.apk"
+                output.outputFileName = "myphone-${variant.buildType.name}-$gitVersion.apk"
             }
     }
 
