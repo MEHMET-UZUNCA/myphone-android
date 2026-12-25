@@ -64,4 +64,6 @@ jobs:
           for f in out/*.png; do convert "$f" -resize x900 -quality 55 s.jpg && base64 -w 4000 s.jpg | sed "s/^/IMG $(basename "$f" .png) /"; done
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: sonuc-api${{ matrix.api }}, path: out }
+        with:
+          name: sonuc-api${{ matrix.api }}
+          path: out
