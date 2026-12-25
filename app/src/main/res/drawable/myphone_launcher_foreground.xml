@@ -1,20 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Rocks Hotel logo with an old telephone -->
+<!-- Rocks Hotel logo, its missing stem being an old telephone handset -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-<group android:scaleX="0.880000" android:scaleY="0.880000" android:translateX="2.960" android:translateY="7.800">
-<group android:scaleX="0.002500" android:scaleY="-0.002500" android:translateX="34.138" android:translateY="77.000">
-<path android:pathData="M155 19993 c1684 -108 2996 -902 3840 -2323 805 -1355 1053 -3235 644 -4875 -467 -1869 -1592 -3088 -3227 -3495 -42 -11 -42 -11 15 -88 151 -204 406 -600 1026 -1594 1177 -1886 1597 -2518 2200 -3318 668 -884 1085 -1428 1351 -1760 1478 -1848 2311 -2379 3926 -2505 573 -44 2818 -50 2635 -6 -579 138 -1384 547 -2155 1097 -853 608 -1543 1306 -2886 2919 -310 373 -376 453 -793 970 -559 693 -1277 1605 -2351 2985 -533 685 -855 1097 -866 1110 -12 14 13 40 194 200 1786 1592 2784 3308 2991 5146 144 1281 -53 2215 -666 3148 -1029 1568 -2674 2300 -5363 2386 -284 9 -640 11 -515 3z" android:fillColor="#A5997F"/>
-</group>
-<group android:scaleX="0.290000" android:scaleY="0.290000" android:translateX="52.500" android:translateY="52.660">
-<path android:pathData="M20,44C22,38 27,35 33,35L33,30L41,30L41,35L59,35L59,30L67,30L67,35C73,35 78,38 80,44L90,76C92,83 88,88 81,88L19,88C12,88 8,83 10,76Z" android:fillColor="#FFFFFF" android:strokeColor="#1F1D1A" android:strokeWidth="17" android:strokeLineJoin="round"/>
-<path android:pathData="M6,30C6,12 26,4 50,4C74,4 94,12 94,30L94,34C94,37 92,39 89,39L72,39C69,39 67,37 67,34L67,27C62,24 56,23 50,23C44,23 38,24 33,27L33,34C33,37 31,39 28,39L11,39C8,39 6,37 6,34Z" android:fillColor="#FFFFFF" android:strokeColor="#1F1D1A" android:strokeWidth="17" android:strokeLineJoin="round"/>
-<path android:pathData="M20,44C22,38 27,35 33,35L33,30L41,30L41,35L59,35L59,30L67,30L67,35C73,35 78,38 80,44L90,76C92,83 88,88 81,88L19,88C12,88 8,83 10,76Z" android:fillColor="#FFFFFF"/>
-<path android:pathData="M33.0,62.0a17,17 0,1 0,34 0a17,17 0,1 0,-34 0Z" android:fillColor="#1F1D1A"/>
-<path android:pathData="M58.3,62.0a2.7,2.7 0,1 0,5.4 0a2.7,2.7 0,1 0,-5.4 0ZM55.1,69.8a2.7,2.7 0,1 0,5.4 0a2.7,2.7 0,1 0,-5.4 0ZM47.3,73.0a2.7,2.7 0,1 0,5.4 0a2.7,2.7 0,1 0,-5.4 0ZM39.5,69.8a2.7,2.7 0,1 0,5.4 0a2.7,2.7 0,1 0,-5.4 0ZM36.3,62.0a2.7,2.7 0,1 0,5.4 0a2.7,2.7 0,1 0,-5.4 0ZM39.5,54.2a2.7,2.7 0,1 0,5.4 0a2.7,2.7 0,1 0,-5.4 0ZM47.3,51.0a2.7,2.7 0,1 0,5.4 0a2.7,2.7 0,1 0,-5.4 0ZM55.1,54.2a2.7,2.7 0,1 0,5.4 0a2.7,2.7 0,1 0,-5.4 0ZM45.5,62.0a4.5,4.5 0,1 0,9.0 0a4.5,4.5 0,1 0,-9.0 0Z" android:fillColor="#FFFFFF"/>
+<group android:scaleX="0.7" android:scaleY="0.7" android:translateX="18.16" android:translateY="19.00">
+<group android:translateX="30.5" android:translateY="50"><group android:rotation="-90"><group android:scaleX="0.75" android:scaleY="0.75"><group android:translateX="-50" android:translateY="-23">
+<path android:pathData="M6 29 C6 13 26 7 50 7 C74 7 94 13 94 29 L94 34.5 C94 37 92 39 89.5 39 L74.5 39 C72 39 70 37 70 34.5 L70 27.5 C64 24.3 57 23 50 23 C43 23 36 24.3 30 27.5 L30 34.5 C30 37 28 39 25.5 39 L10.5 39 C8 39 6 37 6 34.5 Z" android:fillColor="#FFFFFF" />
+</group></group></group></group>
+<group android:scaleX="0.0033" android:scaleY="-0.0033" android:translateX="42" android:translateY="83">
+<path android:pathData="M155 19993 c1684 -108 2996 -902 3840 -2323 805 -1355 1053 -3235 644 -4875 -467 -1869 -1592 -3088 -3227 -3495 -42 -11 -42 -11 15 -88 151 -204 406 -600 1026 -1594 1177 -1886 1597 -2518 2200 -3318 668 -884 1085 -1428 1351 -1760 1478 -1848 2311 -2379 3926 -2505 573 -44 2818 -50 2635 -6 -579 138 -1384 547 -2155 1097 -853 608 -1543 1306 -2886 2919 -310 373 -376 453 -793 970 -559 693 -1277 1605 -2351 2985 -533 685 -855 1097 -866 1110 -12 14 13 40 194 200 1786 1592 2784 3308 2991 5146 144 1281 -53 2215 -666 3148 -1029 1568 -2674 2300 -5363 2386 -284 9 -640 11 -515 3z" android:fillColor="#A5997F" />
 </group>
 </group>
 </vector>
