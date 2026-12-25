@@ -2,7 +2,7 @@ name: Android
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'freepbx/**']
+    paths-ignore: ['**.md', 'freepbx/**', '.github/workflows/freepbx.yml']
   workflow_dispatch:
 permissions:
   contents: read
