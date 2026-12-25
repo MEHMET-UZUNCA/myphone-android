@@ -104,6 +104,13 @@ def audio():
     assert b[0] - a[0] > 60 and b[1] - a[1] > 60, f"no audio in both directions: {a} -> {b}"
 
 
+def sdp():
+    """Direction of the audio in each SIP message, when they are logged. Nothing means both, that's the default."""
+    text = open("/var/log/asterisk/full", errors="replace").read()
+    return [(re.findall(r"^a=(sendonly|recvonly|inactive|sendrecv)", m, re.M) or ["both"])[0]
+            for m in re.split(r"<--- (?:Received|Transmitting) SIP", text)[1:] if "m=audio" in m]
+
+
 def call_app():
     ast("channel originate Local/app@from-internal extension echo@from-internal")
 
@@ -242,7 +249,7 @@ def dial():
     in_call(False); open_app()
     if not find("Mehmet Şahin", 5): tap("contacts")
     tap("Mehmet Şahin"); time.sleep(2); shot("06-kisi")
-    tap("call|Ara|call_label")
+    if not channel()[0]: tap("call|Ara|call_label")  # Already calling when it was the list of calls
     until(lambda: state() == "Up", 15, "not connected"); in_call(True)
 
 
@@ -271,11 +278,15 @@ def digits():
 def hold():
     if state() != "Up": dial()
     if not find("pause_call", 3): tap("call_actions_handle", 5)
+    ast("pjsip set logger on"); before = sdp()
     tap("pause_call", 6); time.sleep(3); shot("09-bekletme")
-    a = rtp(); time.sleep(3); b = rtp()
-    assert b[0] - a[0] < 30, f"still sending audio while on hold {a} {b}"
+    print("      SIP sent by the app & answers:", sdp()[len(before):])
+    assert "sendonly" in sdp()[len(before):], "the PBX wasn't told that the call is on hold"
+    held = len(sdp())
     if not find("pause_call", 3): tap("call_actions_handle", 5)
-    tap("pause_call", 6); time.sleep(2); audio()
+    tap("pause_call", 6); time.sleep(3); print("      resumed:", sdp()[held:]); ast("pjsip set logger off")
+    assert sdp()[held:] and "sendonly" not in sdp()[held:], "not resumed"
+    audio()
 
 
 @step("Transfer")
