@@ -1,0 +1,34 @@
+# Installs FreePBX 17 & Asterisk 23 with Sangoma's own script, then tests MyPhone module there
+name: FreePBX
+on:
+  push:
+    branches: [main]
+    paths: ['freepbx/**', '.github/workflows/freepbx.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: freepbx-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        asterisk: [22, 23]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Debian 12
+        run: |
+          docker run -d --name pbx --hostname pbx.test.local --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw -v "$PWD/freepbx:/freepbx:ro" jrei/systemd-debian:12
+          sleep 5; docker exec pbx bash -c 'apt-get update -q >/dev/null && apt-get install -y -q wget curl gnupg ca-certificates python3 openssl procps iproute2 cron lsb-release >/dev/null; hostname -f'
+      - name: FreePBX & Asterisk ${{ matrix.asterisk }}
+        run: |
+          docker exec pbx bash -c 'wget -q https://raw.githubusercontent.com/FreePBX/sng_freepbx_debian_install/master/sng_freepbx_debian_install.sh -O /root/install.sh'
+          docker exec -e ASTVERSION=${{ matrix.asterisk }} -e DEBIAN_FRONTEND=noninteractive pbx bash /root/install.sh --skipversion --opensourceonly --nochrony > install.log 2>&1 || { tail -40 install.log; docker exec pbx bash -c 'tail -60 /var/log/pbx/*.log'; exit 1; }
+          tail -15 install.log
+      - name: Test MyPhone module
+        run: |
+          docker exec pbx bash -c 'cp -r /freepbx /root/freepbx; command -v node; bash /root/freepbx/test/run.sh'
