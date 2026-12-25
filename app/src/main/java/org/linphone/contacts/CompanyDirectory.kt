@@ -41,7 +41,7 @@ import org.linphone.core.SubscribePolicy
 import org.linphone.core.tools.Log
 
 /**
- * Downloads the company directory from the PBX (see freepbx/myphone/directory.php) and stores it in a
+ * Downloads the company directory from the PBX (see freepbx/module/myphone/web/directory.php) and stores it in a
  * dedicated friend list. That list is persisted by the SDK, so the last known directory is available offline.
  *
  * Company (Otel, Casino...) is stored in friend's organization & department in friend's job title.

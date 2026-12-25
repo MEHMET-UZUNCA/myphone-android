@@ -31,12 +31,18 @@ Varsayılan sunucu: `sip.rockshotel.com`, port `1453`, taşıma `UDP`.
 Uygulamadaki sekmeler *Company* alanından, başlıklar *Department* alanından oluşur.
 Yazım her kişide aynı olmalıdır ("Otel" ve "OTEL" iki ayrı sekme olur).
 
-## 4. Merkezi rehber servisi
-`directory.php` dosyasını santrale kopyalayın:
+## 4. MyPhone eklentisi (merkezi rehber + iPhone'da arka planda çalma)
+Eklenti `module/myphone` klasöründedir. Santrale kopyalayıp kurun:
 
-    mkdir -p /var/www/html/myphone
-    cp directory.php /var/www/html/myphone/
-    chown -R asterisk:asterisk /var/www/html/myphone
+    cp -r module/myphone /var/www/html/admin/modules/
+    fwconsole chown
+    fwconsole ma install myphone
+    fwconsole reload
+
+- FreePBX 16 ve 17 için yazılmıştır. Sangoma imzası taşımadığı için panelde "unsigned module" uyarısı görünür.
+- Rehber sayfaları kurulumda `/var/www/html/myphone` içine kendiliğinden konur.
+- Kaldırmak için: `fwconsole ma uninstall myphone && fwconsole reload`
+- Önce yoğun olmayan bir saatte bir dahiliyle deneyin.
 
 Kontrol: `http://sip.rockshotel.com/myphone/directory.php` adresi tarayıcıda `{"error":"unauthorized"}` göstermelidir.
 
@@ -75,3 +81,43 @@ Telefon rehberindeki numaralar `+90 5xx` biçiminde olabilir. **Connectivity →
 - Uygulama Play Store dışından elle kuruluyorsa geri yükleme telefona göre değişebilir. Gelmezse kullanıcı adı ve
   şifreyle giriş yapılır.
 - İşten ayrılan kişinin dahilisini santralden silin ya da şifresini değiştirin. Telefondaki uygulama bağlanamaz hâle gelir.
+
+## 10. iPhone'da uygulama kapalıyken çalma
+iPhone arka plandaki uygulamayı durdurur. Bu yüzden arama gelince eklenti Apple üzerinden telefonu uyandırır, telefon
+santrale bağlanır ve gerçek arama gibi tam ekran çalar. Bu sırada arayan çalma sesi duyar, aynı dahilideki diğer cihazlar hemen çalar.
+
+**Apple anahtarı (bir kez):**
+1. developer.apple.com → **Certificates, Identifiers & Profiles → Keys → +** → *Apple Push Notifications service (APNs)*
+2. İnen `AuthKey_XXXXXXXXXX.p8` dosyasını santrale koyun. Dosya bir kez indirilebilir, yedeğini güvenli yerde saklayın:
+
+        install -o asterisk -g asterisk -m 600 AuthKey_XXXXXXXXXX.p8 /etc/asterisk/myphone-key.p8
+
+3. `/etc/asterisk/myphone.ini` dosyasını oluşturun:
+
+        team_id=TAKIM_KODU
+        key_id=XXXXXXXXXX
+        key_file=/etc/asterisk/myphone-key.p8
+        bundle_id=com.rockshotel.myphone
+
+        chown asterisk:asterisk /etc/asterisk/myphone.ini && chmod 600 /etc/asterisk/myphone.ini
+
+**Santral ayarları:**
+- Santral dışarıya `api.push.apple.com` adresine (443) çıkabilmelidir. İçeriye port açmak gerekmez.
+- Dahilinin *Max Contacts* = 1, *Remove Existing* = Yes olmalıdır. Aynı dahilide masa telefonu da varsa *Max Contacts* = 2 yapın.
+- **Ring Group ve Follow Me** için: **Settings → Advanced Settings** içinde *dialparties dialplan* seçeneğini (`DIALPARTIESDIALPLAN`)
+  **Yes** yapın, **Apply Config** deyin. Seçenek kapalıysa uyuyan iPhone'lar grup aramalarında çalmaz.
+- **Kuyruklar (Queue):** kapalı uygulama santralde "ulaşılamıyor" göründüğü için kuyruk o kişiyi atlayabilir. Kuyrukta çalışanlar için masa telefonu önerilir.
+- Dahilide "ulaşılamıyorsa yönlendir" (Call Forward Unavailable) açıksa arama iPhone uyandırılmadan yönlendirilir.
+
+**Telefon:** Giriş yapıldıktan sonra uygulama, santralin web sayfasına ulaşabildiği ağda (otel Wi-Fi) bir kez açılmalıdır; telefonun
+adresi o sırada kaydedilir. Kayıtlı telefonlar: `asterisk -rx "database show MYPHONE"`
+
+**Kontrol:** Arama sırasında `asterisk -rvvv` ekranında `MyPhone push: OK` yazmalıdır.
+
+| Mesaj | Anlamı |
+|---|---|
+| `no iPhone for 201` | Uygulama otel ağında henüz açılmamış |
+| `team_id is missing` | `myphone.ini` eksik veya okunamıyor |
+| `HTTP 403` | Anahtar, takım kodu veya anahtar kodu yanlış |
+| `HTTP 410` | Uygulama telefondan silinmiş, kayıt kendiliğinden temizlenir |
+| `HTTP 0` | Santral Apple'a ulaşamıyor (internet / güvenlik duvarı) |

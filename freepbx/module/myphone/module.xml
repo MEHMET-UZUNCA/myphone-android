@@ -1,0 +1,26 @@
+<module>
+	<rawname>myphone</rawname>
+	<repo>local</repo>
+	<name>MyPhone</name>
+	<version>17.0.1</version>
+	<publisher>MyPhone</publisher>
+	<license>GPLv3+</license>
+	<licenselink>http://www.gnu.org/licenses/gpl-3.0.txt</licenselink>
+	<category>Applications</category>
+	<description>Company directory for the MyPhone app, and incoming calls on iPhone when the app is closed</description>
+	<changelog>
+		*17.0.1* First version
+	</changelog>
+	<depends>
+		<version>16.0</version>
+		<module>core</module>
+	</depends>
+	<methods>
+		<!-- After core (480), as its dialplan is modified -->
+		<get_config pri="700">myphone_get_config</get_config>
+	</methods>
+	<supported>
+		<version>16.0</version>
+		<version>17.0</version>
+	</supported>
+</module>
