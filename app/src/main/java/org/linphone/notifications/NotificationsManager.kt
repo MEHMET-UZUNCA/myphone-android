@@ -1869,9 +1869,9 @@ class NotificationsManager
         val importance = channel?.importance ?: NotificationManagerCompat.IMPORTANCE_NONE
         if (importance == NotificationManagerCompat.IMPORTANCE_NONE) {
             Log.e(
-                "$TAG Keep alive for third party accounts Service channel has been disabled, can't start foreground Service!"
+                "$TAG Keep alive for third party accounts Service channel has been disabled, its notification won't be displayed"
             )
-            return
+            // Don't stop here, app would be killed by Android as startForegroundService() was used
         }
 
         val service = keepAliveService

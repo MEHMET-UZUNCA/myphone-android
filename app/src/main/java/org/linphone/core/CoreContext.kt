@@ -1222,7 +1222,13 @@ class CoreContext
         )
         Log.i("$TAG Starting Keep alive for third party accounts Service")
         try {
-            context.startService(serviceIntent)
+            try {
+                context.startService(serviceIntent)
+            } catch (ise: IllegalStateException) {
+                // App is in background, for example it was started by the BootReceiver
+                Log.w("$TAG Can't start service from background, starting it as a foreground one: $ise")
+                context.startForegroundService(serviceIntent)
+            }
             keepAliveServiceStarted = true
         } catch (e: Exception) {
             Log.e("$TAG Failed to start keep alive service: $e")

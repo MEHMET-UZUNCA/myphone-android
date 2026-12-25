@@ -129,7 +129,13 @@ class ThirdPartySipAccountLoginViewModel
                     accountLoginErrorEvent.postValue(Event(error))
 
                     Log.e("$TAG Account failed to REGISTER [$message], removing it")
-                    core.removeAuthInfo(newlyCreatedAuthInfo)
+                    // SDK keeps a copy of what is given to addAuthInfo() and only removes its own objects:
+                    // giving ours does nothing, and the wrong password would still be used for next attempts
+                    core.authInfoList.filter {
+                        it.username == newlyCreatedAuthInfo.username && it.domain == newlyCreatedAuthInfo.domain
+                    }.forEach {
+                        core.removeAuthInfo(it)
+                    }
                     core.removeAccount(newlyCreatedAccount)
                 }
             }

@@ -17,9 +17,10 @@ sh = lambda c, timeout=60: run("adb", "shell", c, timeout=timeout)
 ast = lambda c: run("sudo", "asterisk", "-rx", c)
 
 
-def nodes():
+def nodes(windows=""):
+    """Only the active window by default. Notifications displayed above it are in another one."""
     for _ in range(4):
-        if "dumped to" in sh("uiautomator dump /data/local/tmp/u.xml 2>&1", 30):
+        if "dumped to" in sh(f"uiautomator dump {windows} /data/local/tmp/u.xml 2>&1", 30):
             out = []
             for n in re.findall(r"<node [^>]*>", sh("cat /data/local/tmp/u.xml")):
                 g = lambda k: html.unescape((re.search(rf' {k}="([^"]*)"', n) or [0, ""])[1])
@@ -33,9 +34,10 @@ def find(what, wait=15):
     """what: id, exact text or description. Several can be given, separated by |"""
     end = time.time() + wait
     while True:
-        for n in nodes():
-            if any(w in n[:3] for w in what.split("|")):
-                return n
+        for windows in ("", "--windows"):
+            for n in nodes(windows):
+                if any(w in n[:3] for w in what.split("|")):
+                    return n
         if time.time() > end:
             return None
         time.sleep(1)
@@ -113,6 +115,7 @@ def answered_from_screen():
 
 
 def ring_and_answer(name):
+    assert "isForeground=true" in sh(f"dumpsys activity services {APP}"), "service which keeps the app alive isn't running"
     call_app(); rings(); time.sleep(2); shot(name); answered_from_screen(); hang_up()
 
 
@@ -167,6 +170,10 @@ def wrong_password():
         if find("grant_all_permissions", 2): tap("grant_all_permissions")
         n = find("Allow|Allow all|While using the app|İzin ver", 3)
         if n: tap("Allow|Allow all|While using the app|İzin ver")
+    # The app forbids screenshots by default
+    f = f"/data/data/{APP}/files/.linphonerc"
+    sh(f"am force-stop {APP}"); sh(f"sed -e '/^enable_secure_mode=/d' -e 's/^\\[ui\\]$/[ui]\\nenable_secure_mode=0/' {f} > /data/local/tmp/rc; cat /data/local/tmp/rc > {f}")
+    open_app(); assert find("username", 30), "login page isn't displayed"
     shot("01-giris")
     sign_in("wrong")
     time.sleep(6); shot("02-yanlis-sifre")
@@ -180,16 +187,10 @@ def login():
     try:
         until(registered, 30, "not registered")
     except AssertionError:
-        shot("02-dogru-sifre"); pass
+        shot("02-dogru-sifre")
         for l in run("adb", "logcat", "-d", timeout=60).splitlines():
-            if re.search(r"auth_info|auth info|Authoriz|SIP/2.0 40|Newly created account|REGISTER sip", l): print("     ", l[33:220])
-        # Is it because of the wrong password entered before?
-        sh(f"pm clear {APP}"); time.sleep(2); open_app()
-        for _ in range(3):
-            if find("username", 12): break
-            if find("grant_all_permissions|skip", 2): tap("skip|grant_all_permissions")
-        sign_in("test-only"); until(registered, 30, "not registered, even without a wrong password before")
-        raise AssertionError("can't log in after a wrong password, only once the app was reset")
+            if re.search(r"auth info|Authoriz|SIP/2.0 40|Newly created account|REGISTER sip", l): print("     ", l[33:220])
+        raise
     time.sleep(4); shot("03-ana-ekran")
     n = find("Allow|İzin ver", 5)  # Battery optimisation
     if n: tap("Allow|İzin ver")
