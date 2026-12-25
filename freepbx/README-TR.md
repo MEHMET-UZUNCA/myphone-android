@@ -32,14 +32,16 @@ Uygulamadaki sekmeler *Company* alanından, başlıklar *Department* alanından 
 Yazım her kişide aynı olmalıdır ("Otel" ve "OTEL" iki ayrı sekme olur).
 
 ## 4. MyPhone eklentisi (merkezi rehber + iPhone'da arka planda çalma)
-Eklenti `module/myphone` klasöründedir. Santrale kopyalayıp kurun:
+Santralin konsolunda (root) sırayla çalıştırın. İlk komut eklentiyi bu depodan indirir:
 
-    cp -r module/myphone /var/www/html/admin/modules/
+    curl -sL https://github.com/MEHMET-UZUNCA/myphone-android/archive/refs/heads/main.tar.gz | tar xz --strip-components=3 -C /var/www/html/admin/modules --wildcards '*/freepbx/module/myphone/*'
     fwconsole chown
     fwconsole ma install myphone
     fwconsole reload
 
-- FreePBX 16 ve 17 için yazılmıştır. Sangoma imzası taşımadığı için panelde "unsigned module" uyarısı görünür.
+- FreePBX 17 içindir (16 da desteklenir ama denenmedi), Asterisk 22 ve 23 ile çalışır.
+- Yeni sürüm çıkınca aynı komutlar yeniden çalıştırılır.
+- Sangoma imzası taşımadığı için panelde "unsigned module" uyarısı görünür.
 - Rehber sayfaları kurulumda `/var/www/html/myphone` içine kendiliğinden konur.
 - Kaldırmak için: `fwconsole ma uninstall myphone && fwconsole reload`
 - Önce yoğun olmayan bir saatte bir dahiliyle deneyin.
