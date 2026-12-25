@@ -1,6 +1,6 @@
 <?php
 /*
- * MyPhone - authentication shared by directory.php & push-token.php
+ * MyPhone - authentication shared by directory.php, photo.php & push-token.php
  *
  * The app proves it knows the SIP secret of its extension without ever sending it:
  *   X-MyPhone-Signature = HMAC-SHA256(key = SIP secret, message)

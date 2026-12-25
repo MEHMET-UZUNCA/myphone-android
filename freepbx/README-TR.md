@@ -31,6 +31,30 @@ Varsayılan sunucu: `sip.rockshotel.com`, port `1453`, taşıma `UDP`.
 Uygulamadaki sekmeler *Company* alanından, başlıklar *Department* alanından oluşur.
 Yazım her kişide aynı olmalıdır ("Otel" ve "OTEL" iki ayrı sekme olur).
 
+### Active Directory ile (isteğe bağlı)
+Bilgiler elle girilmek yerine AD'den gelebilir. **Admin → User Management → Directories → Add**, tür: **Microsoft Active Directory**
+
+| AD alanı | Uygulamada |
+|---|---|
+| Görünen ad (`displayName`) | Arayan adı |
+| E-posta (`mail`) | Kişi sayfası |
+| Şirket (`company`) | Otel / Casino sekmesi |
+| Departman (`department`) | Departman başlığı |
+| IP telefonu (`ipPhone`) | Dahili (**kişiyi dahilisine bu alan bağlar**) |
+| Cep (`mobile`) | GSM |
+| Resim (`thumbnailPhoto`) | Profil resmi |
+
+- AD'yi yalnızca okuyacak ayrı bir kullanıcı açın, yönetici hesabını kullanmayın.
+- **Secure Connection Type** = SSL (port 636) veya Start TLS seçin.
+- **User object filter**: yalnızca dahilisi olan ve kapatılmamış hesapları alır:
+  `(&(objectCategory=Person)(sAMAccountName=*)(ipPhone=*)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))`
+- **Create Missing Extensions** seçilirse AD'de `ipPhone` yazılan kişinin dahilisi kendiliğinden açılır.
+  İşten ayrılanın dahilisi ise silinmez: rehberden düşer, dahilisini siz kapatırsınız.
+- AD'de resmi olmayan kişi için User Management ekranında yüklenen resim kullanılır. Resimler saatte bir yenilenir.
+  Hemen yenilemek için: `php /var/www/html/admin/modules/myphone/photos.php`
+- GSM numaralarını bütün personel görür. İstenmiyorsa **User Cell Phone attribute** alanını boş bırakın.
+- Giriş şifresi AD şifresi değildir, dahilinin *Secret* değeridir.
+
 ## 4. MyPhone eklentisi (merkezi rehber + iPhone'da arka planda çalma)
 Santralin konsolunda (root) sırayla çalıştırın. İlk komut eklentiyi bu depodan indirir:
 

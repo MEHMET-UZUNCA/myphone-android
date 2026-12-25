@@ -7,6 +7,7 @@
  * People come from FreePBX's User Manager module:
  *   Company    -> Otel / Casino
  *   Department -> Resepsiyon, Slot, ...
+ *   Cell phone, email, title. All of these may be synchronized from Active Directory.
  * Extensions without a User Manager entry are listed without company nor department.
  */
 
@@ -24,6 +25,9 @@ try {
             'company' => '',
             'department' => '',
             'title' => '',
+            'email' => '',
+            'mobile' => '',
+            'photo' => '',
         ];
     }
 
@@ -39,8 +43,16 @@ try {
         if ($name !== '') {
             $contacts[$number]['name'] = $name;
         }
-        foreach (['company', 'department', 'title'] as $field) {
-            $contacts[$number][$field] = trim((string)($user[$field] ?? ''));
+        foreach (['company' => 'company', 'department' => 'department', 'title' => 'title', 'email' => 'email', 'mobile' => 'cell'] as $field => $source) {
+            $contacts[$number][$field] = trim((string)($user[$source] ?? ''));
+        }
+    }
+
+    // The app only downloads a picture again when this changes
+    $photos = $freepbx->Config->get('ASTVARLIBDIR') . '/myphone-photos';
+    foreach ($contacts as $number => $contact) {
+        if (is_file("$photos/$number.jpg")) {
+            $contacts[$number]['photo'] = substr((string)md5_file("$photos/$number.jpg"), 0, 12);
         }
     }
 } catch (\Throwable $e) {

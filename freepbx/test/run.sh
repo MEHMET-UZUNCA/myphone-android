@@ -49,6 +49,20 @@ web() { # page, message to sign (T is the time), more
 web - '201:T' http://127.0.0.1/myphone/directory.php > $W/dir; cat $W/dir
 has 'HTTP 200' $W/dir "directory"; has '"company":"Casino","department":"Kasa"' $W/dir "companies & departments"
 KEY=wrong web - '201:T' http://127.0.0.1/myphone/directory.php > $W/x; has 'HTTP 401' $W/x "directory refuses a wrong password"
+bash active-directory.sh $W; AD=$?
+if [ $AD = 0 ]; then
+  web - '201:T' http://127.0.0.1/myphone/directory.php > $W/dir; cat $W/dir
+  has '"name":"Zeynep Arslan","company":"Otel","department":"Resepsiyon","title":"Müdür","email":"zeynep@rocks.test","mobile":"\+90 532 000 00 04","photo":"[0-9a-f]{12}"' $W/dir "Active Directory: name, department, email, cell phone & picture"
+  has '"extension":"205","name":"Deniz Kurt"' $W/dir "Active Directory: extension 205 is created"; has '"extension":"205".*"photo":""' $W/dir "Active Directory: someone without picture"
+  ! grep -q 'Eski' $W/dir; ok $? "Active Directory: disabled account isn't listed"
+  web - "photo:201:T:204" 'http://127.0.0.1/myphone/photo.php?number=204' -o $W/p.jpg > $W/x; has 'HTTP 200' $W/x "picture is downloaded"
+  php -r '$i = getimagesize($argv[1]); echo json_encode($i), "\n"; exit($i[0] === 320 && $i[1] === 320 && $i["mime"] === "image/jpeg" ? 0 : 1);' $W/p.jpg; ok $? "it is a square JPEG"
+  web - "photo:201:T:204" 'http://127.0.0.1/myphone/photo.php?number=205' > $W/x; has 'HTTP 401' $W/x "signature is only valid for one picture"
+  web - "photo:201:T:205" 'http://127.0.0.1/myphone/photo.php?number=205' > $W/x; has 'HTTP 404' $W/x "no picture"
+  pkill -f 'samba -F' ; sleep 2; runuser -u asterisk -- php /var/www/html/admin/modules/myphone/photos.php > $W/x 2>&1; cat $W/x
+  [ -s /var/lib/asterisk/myphone-photos/204.jpg ]; ok $? "pictures are kept when Active Directory is unreachable"
+else ok 1 "Active Directory"; fi
+fwconsole job --list 2>&1 | grep -i myphone; ok $? "pictures are updated every hour"
 TOK=$(printf 'ab%.0s' $(seq 32))
 web - "push:201:T:prod:$TOK" -d "environment=prod&token=$TOK" http://127.0.0.1/myphone/push-token.php > $W/x; cat $W/x; has 'HTTP 200' $W/x "phone is remembered"
 A 'database show MYPHONE' | tee $W/x; has "prod:$TOK" $W/x "phone is in the database"
