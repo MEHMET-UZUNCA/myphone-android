@@ -77,12 +77,13 @@ def rtp():
 
 
 def audio():
-    a = rtp(); time.sleep(3); b = rtp()
+    time.sleep(1); a = rtp(); time.sleep(3); b = rtp()
+    if b == (0, 0): print(ast("pjsip show channelstats"))
     assert b[0] - a[0] > 60 and b[1] - a[1] > 60, f"no audio in both directions: {a} -> {b}"
 
 
 def call_app():
-    ast("channel originate PJSIP/201 extension echo@from-internal")
+    ast("channel originate Local/app@from-internal extension echo@from-internal")
 
 
 def hang_up():
@@ -114,9 +115,13 @@ def answered_from_screen():
     audio()
 
 
-def ring_and_answer(name):
+def ring_and_answer(name, caller=None):
     assert "isForeground=true" in sh(f"dumpsys activity services {APP}"), "service which keeps the app alive isn't running"
-    call_app(); rings(); time.sleep(2); shot(name); answered_from_screen(); hang_up()
+    call_app(); rings(); time.sleep(2); shot(name)
+    if caller:
+        shown = {t for n in nodes("--windows") for t in n[1:3]}
+        assert caller in shown, f"name of the caller isn't displayed: {shown}"
+    answered_from_screen(); hang_up()
 
 
 def open_app():
@@ -256,7 +261,7 @@ hang_up()
 @step("Incoming call, app is displayed")
 def foreground():
     open_app()
-    ring_and_answer("12-gelen-acik")
+    ring_and_answer("12-gelen-acik", "Ayşe Yılmaz")
 
 
 @step("Incoming call, app is in background")

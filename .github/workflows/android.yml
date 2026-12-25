@@ -21,10 +21,13 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          ./gradlew assembleDebug -PMyPhoneAbis=x86_64 --no-daemon -q > build.log 2>&1 || { grep -E '^e: |error:|FAILURE|wrong' -A4 build.log | head -60; exit 1; }
-          ls -la app/build/outputs/apk/debug
+          # Same as what users get, but with a key which is only used here
+          keytool -genkeypair -keystore app/ci.jks -storepass ci-only -keypass ci-only -alias ci -keyalg RSA -validity 30 -dname CN=ci 2> /dev/null
+          printf 'storePassword=ci-only\nkeyPassword=ci-only\nkeyAlias=ci\nstoreFile=ci.jks\n' > keystore.properties
+          ./gradlew assembleRelease -PMyPhoneAbis=x86_64 --no-daemon -q > build.log 2>&1 || { grep -E '^e: |error:|FAILURE|wrong' -A4 build.log | head -60; exit 1; }
+          ls -la app/build/outputs/apk/release
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: app/build/outputs/apk/debug/*.apk, retention-days: 5 }
+        with: { name: apk, path: app/build/outputs/apk/release/*.apk, retention-days: 5 }
   test:
     needs: build
     runs-on: ubuntu-24.04
@@ -36,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: apk, path: app/build/outputs/apk/debug }
+        with: { name: apk, path: app/build/outputs/apk/release }
       - name: Free disk space & allow KVM
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL

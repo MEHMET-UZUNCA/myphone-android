@@ -7,7 +7,7 @@ adb shell 'setprop persist.sys.locale tr-TR; stop; sleep 2; start'; sleep 25; ad
 until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done; sleep 5
 adb shell svc power stayon false; adb shell settings put system screen_off_timeout 1800000
 adb shell ping -c1 sip.rockshotel.com
-adb install -g app/build/outputs/apk/debug/*.apk
+adb install -g app/build/outputs/apk/release/*.apk
 adb logcat -c; set +x
 python3 -u ci/test_app.py; R=$?
 adb logcat -d > out/logcat.txt; adb logcat -d -b crash | tail -60
