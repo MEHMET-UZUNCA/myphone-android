@@ -1217,6 +1217,12 @@ class CurrentCallViewModel
 
         contact.postValue(model)
         displayedName.postValue(model.friend.name)
+        if (model.isFromCompanyDirectory) {
+            // "301 · Casino · Kasa"
+            displayedAddress.postValue(
+                listOf(uri, model.company, model.department).filter { it.isNotEmpty() }.joinToString(" · ")
+            )
+        }
 
         val recording = call.params.isRecording
         isRecording.postValue(recording)

@@ -18,6 +18,7 @@
 package org.linphone.contacts
 
 import androidx.annotation.WorkerThread
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.crypto.Mac
@@ -45,6 +46,7 @@ import org.linphone.core.tools.Log
  * dedicated friend list. That list is persisted by the SDK, so the last known directory is available offline.
  *
  * Company (Otel, Casino...) is stored in friend's organization & department in friend's job title.
+ * Pictures are stored in app's private files.
  */
 class CompanyDirectory {
     companion object {
@@ -55,10 +57,18 @@ class CompanyDirectory {
         private const val REF_KEY_PREFIX = "company-directory-"
         private const val MIN_DELAY_BETWEEN_SYNCS_MS = 15 * 60 * 1000L
         private const val TIMEOUT_MS = 10000
+        private const val MAX_PHOTO_SIZE = 2 * 1024 * 1024
+        private const val EMAIL_PROPERTY = "X-MYPHONE-EMAIL"
+        const val MOBILE_LABEL = "cell"
 
         @WorkerThread
         fun isFromDirectory(friend: Friend): Boolean {
             return friend.friendList?.displayName == FRIEND_LIST_NAME
+        }
+
+        @WorkerThread
+        fun getEmail(friend: Friend): String {
+            return friend.vcard?.getExtendedPropertiesValuesByName(EMAIL_PROPERTY)?.firstOrNull().orEmpty()
         }
 
         @WorkerThread
@@ -72,7 +82,10 @@ class CompanyDirectory {
         val extension: String,
         val name: String,
         val company: String,
-        val department: String
+        val department: String,
+        val mobile: String,
+        val email: String,
+        val photo: String // Changes with the picture, empty if there isn't any
     )
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -107,6 +120,7 @@ class CompanyDirectory {
                 Log.i("$TAG Last account was removed, clearing directory")
                 lastSyncTimestamp = 0L
                 core.getFriendListByName(FRIEND_LIST_NAME)?.let { core.removeFriendList(it) }
+                photosFolder().deleteRecursively()
                 coreContext.contactsManager.notifyContactsListChanged()
             }
         }
@@ -147,13 +161,13 @@ class CompanyDirectory {
             }
 
             coreContext.postOnCoreThread { core ->
-                val stillSameAccount = core.defaultAccount?.params?.identityAddress?.username == extension &&
-                    core.defaultAccount?.params?.domain == domain
-                if (entries == null || core.globalState != GlobalState.On || !stillSameAccount) {
+                if (entries == null || !isStillUsing(core, extension, domain)) {
                     lastSyncTimestamp = 0L // Try again upon next registration refresh
                     onCompleted(false)
                 } else {
-                    store(core, entries.filter { it.extension != extension }, domain)
+                    val others = entries.filter { it.extension != extension }
+                    store(core, others, domain)
+                    scope.launch { downloadPhotos(url, extension, password, others, domain) }
                     entries.find { it.extension == extension }?.let { updateOwnName(core, it.name) }
                     onCompleted(true)
                 }
@@ -161,11 +175,74 @@ class CompanyDirectory {
         }
     }
 
+    @WorkerThread
+    private fun isStillUsing(core: Core, extension: String, domain: String): Boolean {
+        val params = core.defaultAccount?.params
+        return core.globalState == GlobalState.On && params?.identityAddress?.username == extension && params.domain == domain
+    }
+
+    private fun photosFolder() = File(coreContext.context.filesDir, "directory-photos")
+
+    /** Null when that person doesn't have a picture. */
+    private fun photoFile(entry: Entry): File? {
+        val valid = entry.photo.matches(Regex("[0-9a-f]{1,64}")) && entry.extension.matches(Regex("[0-9]{1,20}"))
+        return if (valid) File(photosFolder(), "${entry.extension}-${entry.photo}.jpg") else null
+    }
+
+    /** Contacts are already displayed at that time, pictures are added once all of them are there. */
+    private fun downloadPhotos(directoryUrl: String, extension: String, password: String, entries: List<Entry>, domain: String) {
+        val wanted = entries.mapNotNull { entry -> photoFile(entry)?.let { entry.extension to it } }.toMap()
+        val url = directoryUrl.replaceAfterLast('/', "photo.php")
+        var downloaded = 0
+        var failures = 0
+        photosFolder().mkdirs()
+        for ((number, file) in wanted) {
+            if (file.exists()) continue
+            try {
+                val picture = request("$url?number=$number", extension, password) { "photo:$extension:$it:$number" }
+                val temporary = File(file.path + ".tmp")
+                temporary.writeBytes(picture)
+                if (temporary.renameTo(file)) downloaded++
+            } catch (e: Exception) {
+                Log.w("$TAG Failed to download picture of [$number]: $e")
+                if (++failures >= 3) break // PBX can't be reached any more, next synchronization will go on
+            }
+        }
+        Log.i("$TAG [$downloaded] new pictures have been downloaded")
+        if (downloaded > 0) {
+            coreContext.postOnCoreThread { core ->
+                if (isStillUsing(core, extension, domain)) {
+                    store(core, entries, domain)
+                    val used = wanted.values.map { it.name }.toSet()
+                    photosFolder().listFiles()?.filter { it.name !in used }?.forEach { it.delete() }
+                }
+            }
+        }
+    }
+
     private fun download(url: String, extension: String, password: String): List<Entry> {
+        val body = String(request(url, extension, password) { "$extension:$it" })
+        val contacts = JSONObject(body).getJSONArray("contacts")
+        return (0 until contacts.length()).map {
+            val contact = contacts.getJSONObject(it)
+            Entry(
+                contact.getString("extension"),
+                contact.getString("name"),
+                contact.optString("company"),
+                contact.optString("department"),
+                contact.optString("mobile"),
+                contact.optString("email"),
+                contact.optString("photo")
+            )
+        }
+    }
+
+    /** [message] gives what has to be signed from the current time. */
+    private fun request(url: String, extension: String, password: String, message: (String) -> String): ByteArray {
         val time = (System.currentTimeMillis() / 1000).toString()
         val mac = Mac.getInstance("HmacSHA256")
         mac.init(SecretKeySpec(password.toByteArray(), "HmacSHA256"))
-        val signature = mac.doFinal("$extension:$time".toByteArray())
+        val signature = mac.doFinal(message(time).toByteArray())
             .joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
 
         val connection = URL(url).openConnection() as HttpURLConnection
@@ -182,17 +259,10 @@ class CompanyDirectory {
                 throw IllegalStateException("Server answered with HTTP status $status")
             }
 
-            val body = connection.inputStream.bufferedReader().use { it.readText() }
-            val contacts = JSONObject(body).getJSONArray("contacts")
-            return (0 until contacts.length()).map {
-                val contact = contacts.getJSONObject(it)
-                Entry(
-                    contact.getString("extension"),
-                    contact.getString("name"),
-                    contact.optString("company"),
-                    contact.optString("department")
-                )
+            if (connection.contentType == "image/jpeg" && connection.contentLength > MAX_PHOTO_SIZE) {
+                throw IllegalStateException("Picture is too large")
             }
+            return connection.inputStream.use { it.readBytes() }
         } finally {
             connection.disconnect()
         }
@@ -227,6 +297,13 @@ class CompanyDirectory {
                     organization = entry.company
                     jobTitle = entry.department
                     addAddress(address)
+                    if (entry.mobile.isNotEmpty()) {
+                        addPhoneNumberWithLabel(Factory.instance().createFriendPhoneNumber(entry.mobile, MOBILE_LABEL))
+                    }
+                    if (entry.email.isNotEmpty()) {
+                        vcard?.addExtendedProperty(EMAIL_PROPERTY, entry.email)
+                    }
+                    photoFile(entry)?.takeIf { it.exists() }?.let { photo = "file:${it.path}" }
                     isSubscribesEnabled = false
                     incSubscribePolicy = SubscribePolicy.SPDeny
                 }

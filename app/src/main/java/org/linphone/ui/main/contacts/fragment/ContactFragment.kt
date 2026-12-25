@@ -49,6 +49,7 @@ import org.linphone.utils.AppUtils
 import org.linphone.utils.ConfirmationDialogModel
 import org.linphone.utils.DialogUtils
 import org.linphone.utils.Event
+import android.net.Uri
 import androidx.core.net.toUri
 import androidx.core.view.doOnPreDraw
 
@@ -195,6 +196,17 @@ class ContactFragment : SlidingPaneChildFragment() {
                     startActivity(editIntent)
                 } catch (anfe: ActivityNotFoundException) {
                     Log.e("$TAG Failed to open native contact editor with URI [$uri]: $anfe")
+                }
+            }
+        }
+
+        viewModel.sendEmailEvent.observe(viewLifecycleOwner) {
+            it.consume { email ->
+                try {
+                    startActivity(Intent(Intent.ACTION_SENDTO, "mailto:${Uri.encode(email, "@")}".toUri()))
+                } catch (anfe: ActivityNotFoundException) {
+                    Log.w("$TAG There isn't any email app: $anfe")
+                    AppUtils.copyToClipboard(requireContext(), "email", email)
                 }
             }
         }

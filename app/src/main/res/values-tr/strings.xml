@@ -15,6 +15,7 @@
     <string name="pbx_address">Santral adresi</string>
     <string name="company_directory_filter_all">Tümü</string>
     <string name="company_directory_filter_phone">Telefon rehberi</string>
+    <string name="company_directory_email">E-posta:</string>
     <string name="company_directory_department">Departman:</string>
     <string name="company_directory_no_department">Diğer</string>
     <string name="company_directory_sync_error_toast">Şirket rehberi güncellenemedi</string>

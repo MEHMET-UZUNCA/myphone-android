@@ -75,6 +75,12 @@ class ContactViewModel
 
     val company = MutableLiveData<String>()
 
+    val email = MutableLiveData<String>()
+
+    val sendEmailEvent: MutableLiveData<Event<String>> by lazy {
+        MutableLiveData()
+    }
+
     val title = MutableLiveData<String>()
 
     val isFavourite = MutableLiveData<Boolean>()
@@ -334,6 +340,7 @@ class ContactViewModel
 
         val organization = friend.organization
         company.postValue(organization.orEmpty())
+        email.postValue(if (fromDirectory) CompanyDirectory.getEmail(friend) else "")
 
         val jobTitle = friend.jobTitle
         title.postValue(jobTitle.orEmpty())
@@ -438,6 +445,11 @@ class ContactViewModel
             isFavourite.postValue(friend.starred)
             coreContext.contactsManager.notifyContactsListChanged()
         }
+    }
+
+    @UiThread
+    fun sendEmail() {
+        sendEmailEvent.value = Event(email.value.orEmpty())
     }
 
     @UiThread

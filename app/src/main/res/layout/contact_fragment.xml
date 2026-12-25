@@ -312,7 +312,7 @@
                         android:layout_marginTop="16dp"
                         android:layout_marginStart="16dp"
                         android:layout_marginEnd="16dp"
-                        android:visibility="@{viewModel.title.length() > 0 || viewModel.company.length() > 0 ? View.VISIBLE : View.GONE}"
+                        android:visibility="@{viewModel.title.length() > 0 || viewModel.company.length() > 0 || viewModel.email.length() > 0 ? View.VISIBLE : View.GONE}"
                         android:background="@drawable/shape_squircle_white_background"
                         app:layout_constraintWidth_max="@dimen/section_max_width"
                         app:layout_constraintTop_toBottomOf="@id/numbers_and_addresses"
@@ -378,6 +378,38 @@
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toEndOf="@id/title_label"
                             app:layout_constraintTop_toBottomOf="@id/company"/>
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            style="@style/header_style"
+                            android:id="@+id/email_label"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="20dp"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="10dp"
+                            android:text="@string/company_directory_email"
+                            android:visibility="@{viewModel.email.length() > 0 ? View.VISIBLE : View.GONE}"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toBottomOf="@id/title"/>
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            style="@style/default_text_style"
+                            android:id="@+id/email"
+                            android:onClick="@{() -> viewModel.sendEmail()}"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="10dp"
+                            android:text="@{viewModel.email, default=`ayse@example.com`}"
+                            android:textColor="?attr/color_main1_500"
+                            android:textSize="14sp"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:visibility="@{viewModel.email.length() > 0 ? View.VISIBLE : View.GONE}"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toEndOf="@id/email_label"
+                            app:layout_constraintTop_toBottomOf="@id/title"/>
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
 

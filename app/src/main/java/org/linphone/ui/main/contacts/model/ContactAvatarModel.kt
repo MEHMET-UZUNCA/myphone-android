@@ -51,6 +51,8 @@ class ContactAvatarModel
 
     val contactName = friend.name
 
+    private val photo = friend.photo.orEmpty()
+
     val isStored = friend.inList()
 
     val isNative = !friend.nativeUri.isNullOrEmpty()
@@ -109,6 +111,10 @@ class ContactAvatarModel
         val picture = picturePath.value
         val otherPicture = other.picturePath.value
         if (picture != null && otherPicture != null && picture != otherPicture) {
+            return false
+        }
+
+        if (photo != other.photo) {
             return false
         }
 

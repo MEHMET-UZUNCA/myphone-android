@@ -38,6 +38,7 @@ import java.util.Locale
 import org.linphone.LinphoneApplication.Companion.coreContext
 import org.linphone.LinphoneApplication.Companion.corePreferences
 import org.linphone.R
+import org.linphone.contacts.CompanyDirectory
 import org.linphone.contacts.getListOfSipAddresses
 import org.linphone.core.Account
 import org.linphone.core.Address
@@ -160,6 +161,11 @@ class LinphoneUtils {
 
         @WorkerThread
         fun getSingleAvailableAddressForFriend(friend: Friend): Address? {
+            // Colleagues are called on their extension, their cell phone has its own button
+            if (CompanyDirectory.isFromDirectory(friend)) {
+                friend.address?.let { return it }
+            }
+
             val addresses = friend.getListOfSipAddresses()
             val addressesCount = addresses.size
             val numbersCount = friend.phoneNumbers.size

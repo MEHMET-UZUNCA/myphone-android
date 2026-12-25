@@ -62,7 +62,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           # Without the long steps, while working on the first ones
-          ONLY: "${{ contains(github.event.head_commit.message, '[short]') && 'wrong_password|login|directory|one_tap|outgoing|digits|hold|transfer|foreground' || '' }}"
+          ONLY: "${{ contains(github.event.head_commit.message, '[short]') && 'wrong_password|login|directory|contact|one_tap|outgoing|digits|hold|transfer|foreground' || '' }}"
         with:
           api-level: ${{ matrix.api }}
           target: google_apis

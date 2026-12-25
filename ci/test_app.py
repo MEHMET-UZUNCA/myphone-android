@@ -253,6 +253,17 @@ def dial():
     until(lambda: state() == "Up", 15, "not connected"); in_call(True)
 
 
+@step("Contact with a picture, cell phone & email")
+def contact():
+    open_app()
+    if not find("Tümü", 5): tap("contacts")
+    tap("Tümü"); time.sleep(3); shot("05-resim"); tap("Ayşe Yılmaz"); time.sleep(2); shot("05-kisi-resimli")
+    names = {t for n in nodes() for t in n[:3] if t}
+    assert {"Dahili", "210", "GSM", "+90 532 000 00 10", "ayse@example.com"} <= names, names
+    assert "PHOTO OK" in open("directory.log").read(), "picture wasn't downloaded"
+    sh("input keyevent BACK"); time.sleep(1); tap("Casino")
+
+
 @step("Call from the directory with one tap")
 def one_tap():
     in_call(False); open_app()
@@ -263,7 +274,7 @@ def one_tap():
     sh(f"input tap {(b[0][0] + b[0][2]) // 2} {(b[0][1] + b[0][3]) // 2}")
     until(lambda: state() == "Up", 15, "not connected"); in_call(True)
     names = {t for n in nodes() for t in n[:3] if t}
-    assert "301" in names, names
+    assert "301 · Casino · Kasa" in names, names
     assert not names & {"Mesajlar", "Arama şifreli değil"}, names
     hang_up(); in_call(False)
 

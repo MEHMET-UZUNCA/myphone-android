@@ -912,7 +912,7 @@ fun Friend.getListOfSipAddressesAndPhoneNumbers(
             enablePhoneNumbers,
             listener,
             false,
-            label,
+            if (CompanyDirectory.isFromDirectory(this)) "GSM" else label,
             presenceAddress != null
         )
         addressesAndNumbers.add(data)
