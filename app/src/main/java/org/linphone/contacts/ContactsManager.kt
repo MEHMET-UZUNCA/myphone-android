@@ -856,7 +856,7 @@ fun Friend.getListOfSipAddressesAndPhoneNumbers(
         val data = ContactNumberOrAddressModel(
             this,
             address,
-            address.asStringUriOnly(),
+            if (LinphoneUtils.isExtension(address)) address.username.orEmpty() else address.asStringUriOnly(),
             true, // SIP addresses are always enabled
             listener,
             true

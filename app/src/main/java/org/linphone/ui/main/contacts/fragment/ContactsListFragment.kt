@@ -63,6 +63,7 @@ import org.linphone.ui.main.fragment.AbstractMainFragment
 import org.linphone.utils.ConfirmationDialogModel
 import org.linphone.utils.DialogUtils
 import org.linphone.utils.Event
+import org.linphone.utils.LinphoneUtils
 
 @UiThread
 class ContactsListFragment : AbstractMainFragment() {
@@ -409,6 +410,12 @@ class ContactsListFragment : AbstractMainFragment() {
             }
         }
 
+        adapter.contactCallClickedEvent.observe(viewLifecycleOwner) {
+            it.consume { model ->
+                callContact(model)
+            }
+        }
+
         adapter.contactClickedEvent.observe(viewLifecycleOwner) {
             it.consume { model ->
                 if (
@@ -419,6 +426,23 @@ class ContactsListFragment : AbstractMainFragment() {
                 } else {
                     sharedViewModel.displayedFriend = model.friend
                     showContact(model.id)
+                }
+            }
+        }
+    }
+
+    private fun callContact(model: ContactAvatarModel) {
+        coreContext.postOnCoreThread {
+            val address = LinphoneUtils.getSingleAvailableAddressForFriend(model.friend)
+            if (address != null) {
+                coreContext.startAudioCall(address)
+            } else {
+                Log.i("$TAG Contact has several numbers or none, displaying it to let user choose")
+                coreContext.postOnMainThread {
+                    if (view != null) {
+                        sharedViewModel.displayedFriend = model.friend
+                        showContact(model.id)
+                    }
                 }
             }
         }

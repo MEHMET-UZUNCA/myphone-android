@@ -10,6 +10,7 @@
     <string name="device_id">Cihaz kimliği</string>
     <string name="sip_address_display_name">Görünen ad</string>
     <string name="sip_address_domain">Alan adı</string>
+    <string name="extension_number">Dahili</string>
     <string name="pbx_extension">Kullanıcı adı</string>
     <string name="pbx_address">Santral adresi</string>
     <string name="company_directory_filter_all">Tümü</string>
@@ -475,7 +476,7 @@
     <string name="contact_editor_dialog_abort_confirmation_message">Tüm değişiklikler kaybolacak</string>
     <string name="contact_editor_mandatory_field_not_filled_toast">Lütfen ad, soyad veya şirket adı girin</string>
 
-    <string name="contact_details_numbers_and_addresses_title">Telefon numaraları ve SIP adresleri</string>
+    <string name="contact_details_numbers_and_addresses_title">Numaralar</string>
     <string name="contact_details_company_name">Şirket:</string>
     <string name="contact_details_job_title">Unvan:</string>
     <string name="contact_details_trust_title">Güven</string>

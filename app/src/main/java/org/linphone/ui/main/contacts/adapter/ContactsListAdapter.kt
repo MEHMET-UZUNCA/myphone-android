@@ -50,6 +50,10 @@ class ContactsListAdapter(
         MutableLiveData()
     }
 
+    val contactCallClickedEvent: MutableLiveData<Event<ContactAvatarModel>> by lazy {
+        MutableLiveData()
+    }
+
     var showDepartments = false
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -89,6 +93,10 @@ class ContactsListAdapter(
                 setOnClickListener {
                     selectBindingRoot(this, viewHolder.bindingAdapterPosition)
                     contactClickedEvent.value = Event(model!!)
+                }
+
+                setOnCallClickListener {
+                    contactCallClickedEvent.value = Event(model!!)
                 }
 
                 if (!disableLongClick) {

@@ -153,6 +153,12 @@ class LinphoneUtils {
         }
 
         @WorkerThread
+        fun isExtension(address: Address): Boolean {
+            val domain = getDefaultAccount()?.params?.identityAddress?.domain
+            return !address.username.isNullOrEmpty() && address.domain == domain
+        }
+
+        @WorkerThread
         fun getSingleAvailableAddressForFriend(friend: Friend): Address? {
             val addresses = friend.getListOfSipAddresses()
             val addressesCount = addresses.size

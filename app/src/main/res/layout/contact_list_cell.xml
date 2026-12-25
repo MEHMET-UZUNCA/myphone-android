@@ -12,6 +12,9 @@
             name="onClickListener"
             type="View.OnClickListener" />
         <variable
+            name="onCallClickListener"
+            type="View.OnClickListener" />
+        <variable
             name="onLongClickListener"
             type="View.OnLongClickListener" />
         <variable
@@ -91,7 +94,7 @@
             android:textColor="?attr/color_main2_800"
             app:layout_constraintVertical_chainStyle="packed"
             app:layout_constraintStart_toEndOf="@id/avatar"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/call_contact"
             app:layout_constraintTop_toTopOf="@id/avatar"
             app:layout_constraintBottom_toTopOf="@id/subtitle"/>
 
@@ -107,8 +110,22 @@
             android:textColor="?attr/color_main2_500"
             android:visibility="@{model.subtitle.empty ? View.GONE : View.VISIBLE}"
             app:layout_constraintStart_toStartOf="@id/name"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/call_contact"
             app:layout_constraintTop_toBottomOf="@id/name"
+            app:layout_constraintBottom_toBottomOf="@id/avatar"/>
+
+        <ImageView
+            android:id="@+id/call_contact"
+            android:onClick="@{onCallClickListener}"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/phone"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@{@string/content_description_call_start + ` ` + model.name}"
+            app:tint="?attr/color_main1_500"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/avatar"
             app:layout_constraintBottom_toBottomOf="@id/avatar"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

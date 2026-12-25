@@ -253,6 +253,21 @@ def dial():
     until(lambda: state() == "Up", 15, "not connected"); in_call(True)
 
 
+@step("Call from the directory with one tap")
+def one_tap():
+    in_call(False); open_app()
+    if not find("Mehmet Şahin", 5): tap("contacts")
+    row = find("Mehmet Şahin", 5)[3]; middle = (row[1] + row[3]) // 2
+    b = [n[3] for n in nodes() if "call_contact" in n[:3] and n[3][1] <= middle <= n[3][3]]
+    assert b, "no call button next to the name"
+    sh(f"input tap {(b[0][0] + b[0][2]) // 2} {(b[0][1] + b[0][3]) // 2}")
+    until(lambda: state() == "Up", 15, "not connected"); in_call(True)
+    names = {t for n in nodes() for t in n[:3] if t}
+    assert "301" in names, names
+    assert not names & {"Mesajlar", "Arama şifreli değil"}, names
+    hang_up(); in_call(False)
+
+
 @step("Outgoing call, audio in both directions")
 def outgoing():
     dial()
