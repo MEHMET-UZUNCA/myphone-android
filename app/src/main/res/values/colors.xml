@@ -96,7 +96,9 @@
     <color name="mineral_blue_main_100">#C5E0F3</color>
     <color name="mineral_blue_main_500">#669ED7</color>
 
-    <!-- Launcher icon & splash screen: white with a dark handset, see values-night for the dark one -->
-    <color name="launcher_background">#FFFFFF</color>
-    <color name="launcher_handset">#1F1D1A</color>
+    <!-- Launchers don't update icons when theme changes, so launcher icon is always the dark one -->
+    <color name="launcher_background">#1F1D1A</color>
+    <!-- Splash screen logo follows the theme, see values-night -->
+    <color name="splash_logo_background">#FFFFFF</color>
+    <color name="splash_handset">#1F1D1A</color>
 </resources>

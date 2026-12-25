@@ -7,7 +7,7 @@
     android:viewportHeight="108">
 <group android:scaleX="0.7" android:scaleY="0.7" android:translateX="18.16" android:translateY="19.00">
 <group android:translateX="30.5" android:translateY="50"><group android:rotation="-90"><group android:scaleX="0.75" android:scaleY="0.75"><group android:translateX="-50" android:translateY="-23">
-<path android:pathData="M6 29 C6 13 26 7 50 7 C74 7 94 13 94 29 L94 34.5 C94 37 92 39 89.5 39 L74.5 39 C72 39 70 37 70 34.5 L70 27.5 C64 24.3 57 23 50 23 C43 23 36 24.3 30 27.5 L30 34.5 C30 37 28 39 25.5 39 L10.5 39 C8 39 6 37 6 34.5 Z" android:fillColor="@color/launcher_handset" />
+<path android:pathData="M6 29 C6 13 26 7 50 7 C74 7 94 13 94 29 L94 34.5 C94 37 92 39 89.5 39 L74.5 39 C72 39 70 37 70 34.5 L70 27.5 C64 24.3 57 23 50 23 C43 23 36 24.3 30 27.5 L30 34.5 C30 37 28 39 25.5 39 L10.5 39 C8 39 6 37 6 34.5 Z" android:fillColor="#FFFFFF" />
 </group></group></group></group>
 <group android:scaleX="0.0033" android:scaleY="-0.0033" android:translateX="42" android:translateY="83">
 <path android:pathData="M155 19993 c1684 -108 2996 -902 3840 -2323 805 -1355 1053 -3235 644 -4875 -467 -1869 -1592 -3088 -3227 -3495 -42 -11 -42 -11 15 -88 151 -204 406 -600 1026 -1594 1177 -1886 1597 -2518 2200 -3318 668 -884 1085 -1428 1351 -1760 1478 -1848 2311 -2379 3926 -2505 573 -44 2818 -50 2635 -6 -579 138 -1384 547 -2155 1097 -853 608 -1543 1306 -2886 2919 -310 373 -376 453 -793 970 -559 693 -1277 1605 -2351 2985 -533 685 -855 1097 -866 1110 -12 14 13 40 194 200 1786 1592 2784 3308 2991 5146 144 1281 -53 2215 -666 3148 -1029 1568 -2674 2300 -5363 2386 -284 9 -640 11 -515 3z" android:fillColor="#A5997F" />

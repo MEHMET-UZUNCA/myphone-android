@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="launcher_background">#1F1D1A</color>
-    <color name="launcher_handset">#FFFFFF</color>
+    <color name="splash_logo_background">#1F1D1A</color>
+    <color name="splash_handset">#FFFFFF</color>
 </resources>
