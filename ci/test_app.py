@@ -294,12 +294,19 @@ def transfer():
     if state() != "Up": dial()
     if not find("transfer", 3): tap("call_actions_handle", 5)
     tap("transfer", 6); time.sleep(3); shot("10-aktarma")
+    ast("pjsip set logger on"); start = len(open("/var/log/asterisk/full", errors="replace").read())
     for d in "302": tap(f"digit_{d}", 6)
     tap("transfer", 6); time.sleep(2); shot("11-aktarma-onay")
     print("      transfer screen:", ", ".join(t for n in nodes() for t in n[:3] if t)[:500])
     n = find("confirm|Aktar|Onayla|ok", 5)
     if n: tap("confirm|Aktar|Onayla|ok")
-    until(lambda: log("TEST transferred"), 15, "the PBX hasn't received the transfer")
+    try:
+        until(lambda: log("TEST transferred"), 15, "not transferred by the PBX")
+        until(lambda: not channel()[0], 10, "the app is still in the call")
+    finally:
+        ast("pjsip set logger off")
+        text = open("/var/log/asterisk/full", errors="replace").read()
+        for m in re.findall(r"^(?:REFER .*|Refer-To: .*|SIP/2.0 [2-6]\d\d .*)$", text[start:], re.M)[:12]: print("     ", m)
 
 
 hang_up(); in_call(False)
