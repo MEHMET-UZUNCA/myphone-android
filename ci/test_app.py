@@ -83,7 +83,7 @@ def until(test, wait, what):
     end = time.time() + wait
     while not test():
         if time.time() > end:
-            raise AssertionError(what)
+            raise AssertionError(what() if callable(what) else what)
         time.sleep(1)
 
 
@@ -238,27 +238,38 @@ def directory():
     assert "Mehmet Şahin" in names and "Ayşe Yılmaz" not in names, names
 
 
-@step("Outgoing call, audio in both directions, digits")
-def outgoing():
-    open_app()
+def dial():
+    in_call(False); open_app()
     if not find("Mehmet Şahin", 5): tap("contacts")
     tap("Mehmet Şahin"); time.sleep(2); shot("06-kisi")
     tap("call|Ara|call_label")
-    until(lambda: state() == "Up", 15, "not connected")
+    until(lambda: state() == "Up", 15, "not connected"); in_call(True)
+
+
+@step("Outgoing call, audio in both directions")
+def outgoing():
+    dial()
     time.sleep(2); shot("07-gorusme")
-    audio(); in_call(True)
+    audio()
+
+
+@step("Digits during a call")
+def digits():
+    if state() != "Up": dial()
     try:
         tap("numpad", 4)
     except AssertionError:
         tap("call_actions_handle", 5); tap("numpad", 5)
     for d in "573": tap(f"digit_{d}", 6)
     shot("08-tuslar")
-    until(lambda: log("TEST digits 573"), 15, "digits weren't received by the PBX")
+    received = lambda: "".join(re.findall(r"DTMF end '(.)' received on PJSIP/201", open("/var/log/asterisk/full", errors="replace").read()))
+    until(lambda: received() == "573", 10, lambda: f"digits received by the PBX: [{received()}]")
     sh("input keyevent BACK"); time.sleep(1)
 
 
 @step("Hold & resume")
 def hold():
+    if state() != "Up": dial()
     if not find("pause_call", 3): tap("call_actions_handle", 5)
     tap("pause_call", 6); time.sleep(3); shot("09-bekletme")
     a = rtp(); time.sleep(3); b = rtp()
@@ -269,6 +280,7 @@ def hold():
 
 @step("Transfer")
 def transfer():
+    if state() != "Up": dial()
     if not find("transfer", 3): tap("call_actions_handle", 5)
     tap("transfer", 6); time.sleep(3); shot("10-aktarma")
     tap("İpek Aydın", 10); time.sleep(2); shot("11-aktarma-onay")
