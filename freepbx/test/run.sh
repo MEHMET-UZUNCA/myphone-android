@@ -63,6 +63,10 @@ scenario "Desk phone & iPhone on the same extension"; phone 12 201 7011 desk; ph
 has 'desk RINGS' $W/log "desk phone rings"; has 'asleep RINGS id= [0-9]' $W/log "iPhone rings too"
 scenario "Ring group"; phone 14 201 7001 asleep; sleep .5; phone 13 202 7002 call600; sleep 14; cat $W/log
 has 'asleep RINGS id= [0-9]' $W/log "iPhone of a ring group rings"
+if ! grep -q 'asleep RINGS id= [0-9]' $W/log; then # How FreePBX handled that call
+  C=$(grep -oE '\[C-[0-9a-f]+\]' /var/log/asterisk/full | tail -1); grep -F "$C" /var/log/asterisk/full | sed -E 's/^\[[^]]*\] [A-Z]+\[[0-9]+\]\[C-[0-9a-f]+\] //; s/ in new stack//' | grep -v 'CLEARHASH' | cut -c1-230 | tail -330
+  A 'dialplan show 600@ext-group' | cut -c1-200
+fi
 A 'database del MYPHONE 201' > /dev/null
 scenario "Extension without iPhone isn't changed"; phone 8 201 7011 desk; sleep 1; phone 7 202 7002 call201; sleep 8; cat $W/log
 has 'desk RINGS' $W/log "desk phone rings"; ! grep -q PUSH $W/log; ok $? "Apple isn't used"
