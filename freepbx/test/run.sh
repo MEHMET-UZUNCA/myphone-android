@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installs MyPhone module on a real FreePBX & checks it with test phones and a fake Apple server.
-# Only for a temporary PBX (see .github/workflows/freepbx.yml): it creates extensions 201, 202 and a ring group.
+# Only for a temporary PBX (see .github/workflows/freepbx.yml): it creates extensions 201 to 203 and ring groups.
 cd "$(dirname "$0")" || exit 1
 FAILED=0; W=/tmp/myphone-test; rm -rf $W; mkdir -p $W; chmod 755 $W
 A() { asterisk -rx "$1"; }
@@ -16,7 +16,7 @@ cat > $W/setup.php <<'P'
 <?php
 $bootstrap_settings = ['freepbx_auth' => false]; require '/etc/freepbx.conf';
 $f = FreePBX::Create();
-foreach (['201' => ['Ayşe Yılmaz', 'Otel', 'Resepsiyon'], '202' => ['Mehmet Şahin', 'Casino', 'Kasa']] as $e => $d) {
+foreach (['201' => ['Ayşe Yılmaz', 'Otel', 'Resepsiyon'], '203' => ['Umut Çelik', 'Casino', 'Güvenlik'], '202' => ['Mehmet Şahin', 'Casino', 'Kasa']] as $e => $d) {
 	$e = (string)$e;
 	$r = $f->Core->processQuickCreate('pjsip', $e, ['name' => $d[0], 'secret' => "pw$e", 'max_contacts' => 2, 'remove_existing' => 'yes', 'outboundcid' => '', 'vm' => 'no', 'um' => 'no']);
 	echo "$e ", json_encode($r), "\n";
@@ -25,16 +25,21 @@ foreach (['201' => ['Ayşe Yılmaz', 'Otel', 'Resepsiyon'], '202' => ['Mehmet Ş
 }
 if (function_exists('ringgroups_add') || is_file('/var/www/html/admin/modules/ringgroups/functions.inc.php')) {
 	require_once '/var/www/html/admin/modules/ringgroups/functions.inc.php';
-	try { var_dump(ringgroups_add('600', 'ringall', '20', '201', 'app-blackhole,hangup,1', 'Test')); } catch (Throwable $e) { echo 'ring group: ', $e->getMessage(), "\n"; }
+	try {
+		ringgroups_add('600', 'ringall', '20', '201', 'app-blackhole,hangup,1', 'All');
+		ringgroups_add('601', 'hunt', '20', '201', 'app-blackhole,hangup,1', 'Hunt');
+		ringgroups_add('602', 'ringall', '20', '201', 'app-blackhole,hangup,1', 'Confirmed', '', '0', '', 'CHECKED');
+		ringgroups_add('603', 'ringall', '20', '201-203', 'app-blackhole,hangup,1', 'Several');
+	} catch (Throwable $e) { echo 'ring group: ', $e->getMessage(), "\n"; }
 }
 P
 php $W/setup.php
-fwconsole setting DIALPARTIESDIALPLAN 1
 fwconsole reload; ok $? "fwconsole reload"
 A 'dialplan show myphone-wake' > $W/dp; has 'myphone-push.php' $W/dp "dialplan has myphone-wake"
 A 'dialplan show dstring@macro-dial-one' > $W/dp; has 'myphone-destination' $W/dp "dialplan of extensions is modified"
-A 'dialplan show internal@dialparties-getdialstring' > $W/dp; has 'myphone-destination' $W/dp "dialplan of ring groups is modified"
-ls -la /var/lib/asterisk/agi-bin/myphone-push.php; ok $? "AGI script is in place"
+A 'dialplan show s@macro-dial' > $W/dp; has 'myphone-dialparties.php' $W/dp "dialplan of ring groups is modified"
+A 'dialplan show _LC-.@ext-local-confirm' > $W/dp; has 'myphone-destination' $W/dp "dialplan of confirmed calls is modified"
+ls -la /var/lib/asterisk/agi-bin/myphone-*.php; [ -x /var/lib/asterisk/agi-bin/myphone-push.php ] && [ -x /var/lib/asterisk/agi-bin/myphone-dialparties.php ]; ok $? "AGI scripts are in place"
 
 echo "=== Web pages"
 web() { # page, message to sign (T is the time), more
@@ -61,14 +66,37 @@ scenario "iPhone app is closed"; phone 14 201 7001 asleep; sleep .5; phone 13 20
 has 'asleep PUSH' $W/log "Apple is asked to wake it up"; has 'asleep RINGS id= [0-9]' $W/log "then it rings"; has 'call201 CONNECTED' $W/log "and it is connected"
 scenario "Desk phone & iPhone on the same extension"; phone 12 201 7011 desk; phone 12 201 7001 asleep 3; sleep 1; phone 10 202 7002 call201; sleep 12; cat $W/log
 has 'desk RINGS' $W/log "desk phone rings"; has 'asleep RINGS id= [0-9]' $W/log "iPhone rings too"
-scenario "Ring group"; phone 14 201 7001 asleep; sleep .5; phone 13 202 7002 call600; sleep 14; cat $W/log
-has 'asleep RINGS id= [0-9]' $W/log "iPhone of a ring group rings"
-if ! grep -q 'asleep RINGS id= [0-9]' $W/log; then # How FreePBX handled that call
-  C=$(grep -oE '\[C-[0-9a-f]+\]' /var/log/asterisk/full | tail -1); grep -F "$C" /var/log/asterisk/full | sed -E 's/^\[[^]]*\] [A-Z]+\[[0-9]+\]\[C-[0-9a-f]+\] //; s/ in new stack//' | grep -v 'CLEARHASH' | cut -c1-230 | tail -330
-  A 'dialplan show 600@ext-group' | cut -c1-200
-fi
+trace() { # How FreePBX handled the last call
+  C=$(grep -oE '\[C-[0-9a-f]+\]' /var/log/asterisk/full | tail -1); echo "TRACE $1"
+  grep -F "$C" /var/log/asterisk/full | sed -E 's/^\[[^]]*\] [A-Z]+\[[0-9]+\]\[C-[0-9a-f]+\] //; s/ in new stack//' | grep -viE 'ClearHash|sub-record|hangupcall' | cut -c1-200 | tail -${2:-160}
+}
+group() { # number, what
+  scenario "$2"; phone 14 201 7001 asleep; sleep .5; phone 13 202 7002 "call$1"; sleep 14; cat $W/log
+  has 'asleep RINGS id= [0-9]' $W/log "$2: iPhone rings" ; grep -q 'asleep RINGS id= [0-9]' $W/log || trace "$2"
+}
+group 600 "Ring group"
+has 'call600 CONNECTED' $W/log "and it is connected"
+group 601 "Ring group, one after the other"
+group 602 "Ring group with confirmation"
+scenario "Ring group with iPhone & desk phone of another person"; phone 14 201 7001 asleep; phone 14 203 7021 desk; sleep 1; phone 12 202 7002 call603; sleep 13; cat $W/log
+has 'asleep RINGS id= [0-9]' $W/log "iPhone rings"; has '203/desk RINGS' $W/log "desk phone rings"
+A 'database put DND 201 YES' > /dev/null
+scenario "Ring group, do not disturb"; phone 10 201 7001 asleep; phone 10 203 7021 desk; sleep 1; phone 8 202 7002 call603; sleep 9; cat $W/log
+! grep -q PUSH $W/log; ok $? "iPhone isn't woken up"; has '203/desk RINGS' $W/log "desk phone rings"
+A 'database del DND 201' > /dev/null
+cat > $W/fm.php <<'P'
+<?php
+$bootstrap_settings = ['freepbx_auth' => false]; require '/etc/freepbx.conf';
+FreePBX::Findmefollow()->add('201', ['strategy' => 'ringallv2', 'grptime' => 20, 'grplist' => ['201'], 'pre_ring' => 7, 'postdest' => 'app-blackhole,hangup,1', 'ringing' => 'Ring', 'needsconf' => '', 'ddial' => '']);
+P
+php $W/fm.php && fwconsole reload > /dev/null; A 'database show AMPUSER 201/followme'
+group 201 "Follow me"
+grep -q 'findmefollow\|FMPR\|followme' /var/log/asterisk/full; ok $? "follow me was used"
+echo '<?php $bootstrap_settings = ["freepbx_auth" => false]; require "/etc/freepbx.conf"; FreePBX::Findmefollow()->del("201");' > $W/fm.php; php $W/fm.php; fwconsole reload > /dev/null
 A 'database del MYPHONE 201' > /dev/null
 scenario "Extension without iPhone isn't changed"; phone 8 201 7011 desk; sleep 1; phone 7 202 7002 call201; sleep 8; cat $W/log
+has 'desk RINGS' $W/log "desk phone rings"; ! grep -q PUSH $W/log; ok $? "Apple isn't used"
+scenario "Ring group without iPhone isn't changed"; phone 8 201 7011 desk; sleep 1; phone 7 202 7002 call600; sleep 8; cat $W/log
 has 'desk RINGS' $W/log "desk phone rings"; ! grep -q PUSH $W/log; ok $? "Apple isn't used"
 kill $NP; cat $W/apple; grep -E 'MyPhone|ERROR' /var/log/asterisk/full | tail -15 | cut -c1-220
 

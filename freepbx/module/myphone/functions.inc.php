@@ -27,11 +27,20 @@ function myphone_dialplan($ext)
 		new ext_gosub('1', 's', 'myphone-destination', '${CUT(DEVICES,&,${ITER})},${THISDIAL}'),
 		new ext_setvar('THISDIAL', '${GOSUB_RETVAL}'),
 	]);
-	// Ring groups & follow me (requires DIALPARTIESDIALPLAN in Advanced Settings, see README)
-	myphone_splice($ext, 'dialparties-getdialstring', 'internal', 'foundcontacts', [
-		new ext_gosub('1', 's', 'myphone-destination', '${DEVICE},${HASH(dialparties,DEVICE_DS)}'),
-		new ext_sethash('dialparties', 'DEVICE_DS', '${GOSUB_RETVAL}'),
-	]);
+	// Ring groups & follow me. Unchanged as long as there isn't any iPhone. This also replaces DIALPARTIESDIALPLAN
+	// of Advanced Settings: groups don't ring at all with it, as it loses the list of extensions (core 17.0)
+	if (myphone_has_tag($ext, 'macro-dial', 's', 'dial')) {
+		$original = preg_replace('/^AGI\((.*)\)$/', '$1', (new ext_agi('dialparties.agi'))->output());
+		$ext->replace('macro-dial', 's', 'dial', new extension(
+			'AGI(${IF($[0${DB_KEYCOUNT(MYPHONE)}>0]?myphone-dialparties.php:' . $original . ')})'
+		));
+	}
+
+	// Groups & follow me asking for a confirmation dial each device there
+	myphone_splice($ext, 'ext-local-confirm', '_LC-.', 'dial', [
+		new ext_gosub('1', 's', 'myphone-destination', '${EXTEN:3},${THISDIAL}'),
+		new ext_setvar('THISDIAL', '${GOSUB_RETVAL}'),
+	], 0);
 
 	// ARG1: extension, ARG2: its registered devices. Returns what must be dialed.
 	$c = 'myphone-destination';
@@ -88,22 +97,28 @@ function myphone_dialplan($ext)
 	$ext->add($c, 's', '', new ext_return(''));
 }
 
-/** Inserts commands two lines before $tag, does nothing if core's dialplan isn't the expected one. */
-function myphone_splice($ext, $context, $exten, $tag, array $commands)
+/** Is this part of core's dialplan the expected one? */
+function myphone_has_tag($ext, $context, $exten, $tag)
 {
-	$found = false;
 	foreach ($ext->_exts[$context][" $exten "] ?? [] as $line) {
-		$found = $found || $line['tag'] === $tag;
-	}
-	if (!$found) {
-		$message = "MyPhone: [$context] $exten,$tag not found, iPhones won't be woken up by these calls";
-		if (function_exists('freepbx_log')) {
-			freepbx_log(FPBX_LOG_ERROR, $message);
+		if ($line['tag'] === $tag) {
+			return true;
 		}
+	}
+	if (function_exists('freepbx_log')) {
+		freepbx_log(FPBX_LOG_ERROR, "MyPhone: [$context] $exten,$tag not found, iPhones won't be woken up by these calls");
+	}
+	return false;
+}
+
+/** Inserts commands before $tag ($offset: -1 is one line earlier). Does nothing if core's dialplan isn't the expected one. */
+function myphone_splice($ext, $context, $exten, $tag, array $commands, int $offset = -1)
+{
+	if (!myphone_has_tag($ext, $context, $exten, $tag)) {
 		return;
 	}
 	foreach ($commands as $command) {
 		// $tag moves down each time, so the order is kept
-		$ext->splice($context, $exten, $tag, $command, '', -1);
+		$ext->splice($context, $exten, $tag, $command, '', $offset);
 	}
 }

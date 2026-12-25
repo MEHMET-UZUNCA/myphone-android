@@ -106,8 +106,8 @@ santrale bağlanır ve gerçek arama gibi tam ekran çalar. Bu sırada arayan ç
 **Santral ayarları:**
 - Santral dışarıya `api.push.apple.com` adresine (443) çıkabilmelidir. İçeriye port açmak gerekmez.
 - Dahilinin *Max Contacts* = 1, *Remove Existing* = Yes olmalıdır. Aynı dahilide masa telefonu da varsa *Max Contacts* = 2 yapın.
-- **Ring Group ve Follow Me** için: **Settings → Advanced Settings** içinde *dialparties dialplan* seçeneğini (`DIALPARTIESDIALPLAN`)
-  **Yes** yapın, **Apply Config** deyin. Seçenek kapalıysa uyuyan iPhone'lar grup aramalarında çalmaz.
+- **Ring Group ve Follow Me** için ek ayar gerekmez. *Advanced Settings* içindeki deneysel *dialparties dialplan*
+  seçeneğini (`DIALPARTIESDIALPLAN`) **açmayın**: FreePBX 17'de bu seçenek açıkken eklenti olmadan hiçbir grup çalmaz.
 - **Kuyruklar (Queue):** kapalı uygulama santralde "ulaşılamıyor" göründüğü için kuyruk o kişiyi atlayabilir. Kuyrukta çalışanlar için masa telefonu önerilir.
 - Dahilide "ulaşılamıyorsa yönlendir" (Call Forward Unavailable) açıksa arama iPhone uyandırılmadan yönlendirilir.
 
