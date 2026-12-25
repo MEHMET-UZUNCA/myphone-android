@@ -49,6 +49,8 @@ Bilgiler elle girilmek yerine AD'den gelebilir. **Admin → User Management → 
   sertifikasındaki tam adı yazın (örnek: `dc01.sirket.local`). Sertifikayı şirketin kendi sertifika sunucusu verdiyse
   onun kök sertifikasını (Base-64 `.cer`) santrala bir kez tanıtın:
   `cp kok.cer /usr/local/share/ca-certificates/sirket-ca.crt && update-ca-certificates && systemctl restart apache2`
+- **Synchronize** = 30 Minutes veya 1 Hour. *None* seçilirse AD'deki değişiklikler gelmez.
+  Hemen eşitlemek için: `fwconsole userman --syncall --force`. Çıktısında AD şifresi de görünür, kimseye göndermeyin.
 - **User object filter**: yalnızca dahilisi olan ve kapatılmamış hesapları alır:
   `(&(objectCategory=Person)(sAMAccountName=*)(ipPhone=*)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))`
 - **Create Missing Extensions** seçilirse AD'de `ipPhone` yazılan kişinin dahilisi kendiliğinden açılır.

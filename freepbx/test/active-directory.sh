@@ -34,7 +34,7 @@ cat > $W/ad.php <<'P'
 $bootstrap_settings = ['freepbx_auth' => false]; require '/etc/freepbx.conf';
 $id = FreePBX::Userman()->addDirectory('Msad2', 'Rocks AD', true, [
 	'host' => 'dc.rocks.test', 'port' => '389', 'dn' => 'dc=rocks,dc=test', 'username' => 'Administrator', 'domain' => 'rocks.test', 'password' => $argv[1],
-	'connection' => 'tls', 'localgroups' => 1, 'createextensions' => 'pjsip', 'externalidattr' => 'objectGUID', 'descriptionattr' => 'description', 'commonnameattr' => 'cn',
+	'sync' => '0 * * * *', 'connection' => 'tls', 'localgroups' => 1, 'createextensions' => 'pjsip', 'externalidattr' => 'objectGUID', 'descriptionattr' => 'description', 'commonnameattr' => 'cn',
 	'userdn' => '', 'userobjectclass' => 'user', 'usernameattr' => 'sAMAccountName', 'userfirstnameattr' => 'givenName', 'userlastnameattr' => 'sn',
 	// As written in README-TR.md: only enabled accounts having an extension
 	'userobjectfilter' => '(&(objectCategory=Person)(sAMAccountName=*)(ipPhone=*)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))',
