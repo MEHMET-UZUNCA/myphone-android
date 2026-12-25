@@ -290,7 +290,10 @@
     <string name="settings_meetings_layout_active_speaker_label">Aktif konuşmacı</string>
     <string name="settings_meetings_layout_mosaic_label">Mozaik</string>
     <string name="settings_network_title">Ağ</string>
-    <string name="settings_network_use_wifi_only">Yalnızca Wi-Fi ağlarını kullan</string>
+    <string name="settings_network_preferred_title">Öncelikli ağ</string>
+    <string name="settings_network_automatic">Otomatik</string>
+    <string name="settings_network_wifi_first">Wi-Fi öncelikli</string>
+    <string name="settings_network_mobile_first">Mobil veri öncelikli</string>
     <string name="settings_network_allow_ipv6">IPv6\'ya izin ver</string>
     <string name="settings_user_interface_title">Kullanıcı arayüzü</string>
     <string name="settings_user_interface_auto_show_dialpad_title">Tuş takımını otomatik aç</string>

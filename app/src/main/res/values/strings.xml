@@ -331,7 +331,10 @@
     <string name="settings_meetings_layout_active_speaker_label">Active speaker</string>
     <string name="settings_meetings_layout_mosaic_label">Mosaic</string>
     <string name="settings_network_title">Network</string>
-    <string name="settings_network_use_wifi_only">Use only Wi-Fi networks</string>
+    <string name="settings_network_preferred_title">Network to use first</string>
+    <string name="settings_network_automatic">Automatic</string>
+    <string name="settings_network_wifi_first">Wi-Fi first</string>
+    <string name="settings_network_mobile_first">Mobile data first</string>
     <string name="settings_network_allow_ipv6">Allow IPv6</string>
     <string name="settings_user_interface_title">User interface</string>
     <string name="settings_user_interface_auto_show_dialpad_title">Automatically open dialpad</string>

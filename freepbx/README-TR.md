@@ -55,3 +55,23 @@ Kontrol: `http://sip.rockshotel.com/myphone/directory.php` adresi tarayıcıda `
 ## 6. Dış aramalar
 Telefon rehberindeki numaralar `+90 5xx` biçiminde olabilir. **Connectivity → Outbound Routes** içinde
 `+90XXXXXXXXXX`, `0XXXXXXXXXX` ve kullandığınız dış hat kodu için arama desenleri bulunmalıdır.
+
+## 7. Telefon ayarları (her telefonda bir kez)
+1. İlk açılışta sorulan bütün izinlere ve **pil iznine** "İzin ver" deyin.
+2. Üreticinin kendi pil koruması varsa MyPhone'u muaf tutun, yoksa uygulama arka planda kapatılabilir:
+   - **Xiaomi / Redmi / Poco:** Otomatik başlatma açık, pil tasarrufu "Kısıtlama yok"
+   - **Samsung:** Pil "Kısıtlanmamış", "Hiç uyku moduna geçmeyen uygulamalar" listesine ekleyin
+   - **Huawei / Honor:** Uygulama başlatma "Elle yönet", üç seçenek de açık
+   - **Oppo / Realme / Vivo:** Otomatik başlatma ve arka planda çalışma açık
+3. Telefon ayarlarındaki **Zorla durdur** düğmesine basılırsa uygulama bir daha açılana kadar çalışmaz.
+
+## 8. Ağ seçimi
+**Ayarlar → Ağ → Öncelikli ağ:** Otomatik (varsayılan), Wi-Fi öncelikli, Mobil veri öncelikli.
+Öncelikli ağ yoksa diğeri kullanılır. Santrale yalnızca iç ağdan ulaşılıyorsa "Mobil veri öncelikli" seçilmemelidir.
+
+## 9. Telefon değiştirme ve işten ayrılma
+- Hesap, **şifre dahil**, kullanıcının Android yedeğine (Google hesabı) girer. Yeni telefonda aynı Google hesabıyla
+  kurulum yapılıp uygulama kurulunca hesap geri gelebilir. Telefonda yedekleme açık olmalıdır.
+- Uygulama Play Store dışından elle kuruluyorsa geri yükleme telefona göre değişebilir. Gelmezse kullanıcı adı ve
+  şifreyle giriş yapılır.
+- İşten ayrılan kişinin dahilisini santralden silin ya da şifresini değiştirin. Telefondaki uygulama bağlanamaz hâle gelir.

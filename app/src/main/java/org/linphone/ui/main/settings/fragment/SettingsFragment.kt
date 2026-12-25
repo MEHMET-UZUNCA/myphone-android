@@ -85,6 +85,18 @@ class SettingsFragment : GenericMainFragment() {
         }
     }
 
+    private val preferredNetworkListener = object : AdapterView.OnItemSelectedListener {
+        override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+            val label = viewModel.availableNetworksNames[position]
+            val value = viewModel.availableNetworksValues[position]
+            Log.i("$TAG Selected preferred network is now [$label] ($value)")
+            viewModel.setPreferredNetwork(value)
+        }
+
+        override fun onNothingSelected(parent: AdapterView<*>?) {
+        }
+    }
+
     private val themeListener = object : AdapterView.OnItemSelectedListener {
         override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
             val label = viewModel.availableThemesNames[position]
@@ -278,6 +290,22 @@ class SettingsFragment : GenericMainFragment() {
             )
         }
         binding.meetingsSettings.layoutSpinner.onItemSelectedListener = layoutListener
+
+        // Preferred network related
+        val preferredNetworkAdapter = ArrayAdapter(
+            requireContext(),
+            R.layout.drop_down_item,
+            viewModel.availableNetworksNames
+        )
+        preferredNetworkAdapter.setDropDownViewResource(R.layout.generic_dropdown_cell)
+        binding.networkSettings.preferredNetworkSpinner.adapter = preferredNetworkAdapter
+
+        viewModel.preferredNetwork.observe(viewLifecycleOwner) { network ->
+            binding.networkSettings.preferredNetworkSpinner.setSelection(
+                viewModel.availableNetworksValues.indexOf(network)
+            )
+            binding.networkSettings.preferredNetworkSpinner.onItemSelectedListener = preferredNetworkListener
+        }
 
         // Light/Dark theme related
         val themeAdapter = ArrayAdapter(

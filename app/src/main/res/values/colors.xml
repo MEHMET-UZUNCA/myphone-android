@@ -96,4 +96,5 @@
     <color name="mineral_blue_main_100">#C5E0F3</color>
     <color name="mineral_blue_main_500">#669ED7</color>
 
+    <color name="launcher_background">#1F1D1A</color>
 </resources>

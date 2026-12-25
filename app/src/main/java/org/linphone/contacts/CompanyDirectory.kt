@@ -154,6 +154,7 @@ class CompanyDirectory {
                     onCompleted(false)
                 } else {
                     store(core, entries.filter { it.extension != extension }, domain)
+                    entries.find { it.extension == extension }?.let { updateOwnName(core, it.name) }
                     onCompleted(true)
                 }
             }
@@ -195,6 +196,21 @@ class CompanyDirectory {
         } finally {
             connection.disconnect()
         }
+    }
+
+    /** Shows user's own name instead of the extension, unless a name was already set. */
+    @WorkerThread
+    private fun updateOwnName(core: Core, name: String) {
+        val account = core.defaultAccount ?: return
+        val identity = account.params.identityAddress ?: return
+        if (name.isEmpty() || !identity.displayName.isNullOrEmpty()) return
+
+        val params = account.params.clone()
+        val newIdentity = identity.clone()
+        newIdentity.displayName = name
+        params.identityAddress = newIdentity
+        account.params = params
+        Log.i("$TAG Account's display name has been set from directory")
     }
 
     @WorkerThread

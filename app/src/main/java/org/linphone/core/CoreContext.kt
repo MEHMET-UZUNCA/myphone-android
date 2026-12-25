@@ -78,6 +78,10 @@ class CoreContext
 
     val companyDirectory = CompanyDirectory()
 
+    private val accountBackupScheduler = AccountBackupScheduler()
+
+    val preferredNetwork = PreferredNetwork(context)
+
     val notificationsManager = NotificationsManager(context)
 
     val telecomManager = TelecomManager(context)
@@ -802,6 +806,8 @@ class CoreContext
 
         contactsManager.onCoreStarted(core)
         companyDirectory.onCoreStarted(core)
+        accountBackupScheduler.onCoreStarted(core)
+        preferredNetwork.onCoreStarted(core)
         telecomManager.onCoreStarted(core)
         notificationsManager.onCoreStarted(core, oldVersion < 600000) // Re-create channels when migrating from a non 6.0 version
         Log.i("$TAG Started contacts, telecom & notifications managers")
@@ -831,6 +837,8 @@ class CoreContext
         Log.w("$TAG Core is being shut down, notifying managers so they can remove their listeners and do some cleanup if needed")
         contactsManager.onCoreStopped(core)
         companyDirectory.onCoreStopped(core)
+        accountBackupScheduler.onCoreStopped(core)
+        preferredNetwork.onCoreStopped(core)
         telecomManager.onCoreStopped(core)
         notificationsManager.onCoreStopped(core)
     }

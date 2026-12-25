@@ -275,6 +275,13 @@ class CorePreferences
         }
 
     @get:AnyThread @set:WorkerThread
+    var preferredNetwork: Int
+        get() = config.getInt("app", "preferred_network", PreferredNetwork.AUTOMATIC)
+        set(value) {
+            config.setInt("app", "preferred_network", value)
+        }
+
+    @get:AnyThread @set:WorkerThread
     var contactsFilter: String
         get() = config.getString("ui", "contacts_filter", "")!! // Default value must be empty!
         set(value) {
@@ -507,6 +514,7 @@ class CorePreferences
 
     @UiThread
     fun copyAssetsFromPackage() {
+        AccountBackupAgent.useRestoredConfigurationIfAny(context)
         copy("linphonerc_default", configPath)
         copy("linphonerc_factory", factoryConfigPath, true)
         copy("assistant_linphone_default_values", linphoneDefaultValuesPath, true)

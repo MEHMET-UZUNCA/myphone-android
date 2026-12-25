@@ -40,6 +40,7 @@ import org.linphone.core.FriendList
 import org.linphone.core.MediaEncryption
 import org.linphone.core.Tunnel
 import org.linphone.core.VFS
+import org.linphone.core.PreferredNetwork
 import org.linphone.core.tools.Log
 import org.linphone.ui.GenericViewModel
 import org.linphone.ui.main.settings.model.CardDavLdapModel
@@ -160,7 +161,17 @@ class SettingsViewModel
     )
 
     // Network settings
-    val useWifiOnly = MutableLiveData<Boolean>()
+    val preferredNetwork = MutableLiveData<Int>()
+    val availableNetworksNames = arrayListOf(
+        AppUtils.getString(R.string.settings_network_automatic),
+        AppUtils.getString(R.string.settings_network_wifi_first),
+        AppUtils.getString(R.string.settings_network_mobile_first)
+    )
+    val availableNetworksValues = arrayListOf(
+        PreferredNetwork.AUTOMATIC,
+        PreferredNetwork.WIFI_FIRST,
+        PreferredNetwork.MOBILE_FIRST
+    )
     val allowIpv6 = MutableLiveData<Boolean>()
 
     // User Interface settings
@@ -352,7 +363,7 @@ class SettingsViewModel
             autoRecordCalls.postValue(corePreferences.automaticallyStartCallRecording)
             useSmffForCallRecording.postValue(corePreferences.callRecordingUseSmffFormat)
 
-            useWifiOnly.postValue(core.isWifiOnlyEnabled)
+            preferredNetwork.postValue(corePreferences.preferredNetwork)
             allowIpv6.postValue(core.isIpv6Enabled)
 
             autoDownloadEnabled.postValue(core.maxSizeForAutoDownloadIncomingFiles == 0)
@@ -723,11 +734,12 @@ class SettingsViewModel
     }
 
     @UiThread
-    fun toggleUseWifiOnly() {
-        val newValue = useWifiOnly.value == false
-        coreContext.postOnCoreThread { core ->
-            core.isWifiOnlyEnabled = newValue
-            useWifiOnly.postValue(newValue)
+    fun setPreferredNetwork(value: Int) {
+        if (preferredNetwork.value == value) return
+        preferredNetwork.value = value
+        coreContext.postOnCoreThread {
+            corePreferences.preferredNetwork = value
+            coreContext.preferredNetwork.applyPreference()
         }
     }
 

@@ -76,6 +76,8 @@ import org.linphone.utils.AppUtils
 class CallActivity : GenericActivity() {
     companion object {
         private const val TAG = "[Call Activity]"
+
+        private const val NO_CALL_CHECK_DELAY_MS = 3000L
     }
 
     private lateinit var binding: CallActivityBinding
@@ -394,6 +396,15 @@ class CallActivity : GenericActivity() {
             coreContext.notificationsManager.showInCallForegroundServiceNotificationIfNeeded()
             callViewModel.updateProximitySensor()
         }
+
+        // If call ended while activity was being created no event will ever be received,
+        // do not let user in front of an empty call screen
+        coreContext.postOnCoreThreadDelayed({ core ->
+            if (core.callsNb == 0) {
+                Log.w("$TAG No call left, making sure activity is finished")
+                runOnUiThread { finish() }
+            }
+        }, NO_CALL_CHECK_DELAY_MS)
     }
 
     override fun onPause() {
