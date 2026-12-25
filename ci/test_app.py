@@ -129,6 +129,18 @@ def write(field, text):
         sh("input keyevent BACK"); time.sleep(1)
 
 
+def typed(field):
+    n = find(field, 3)
+    return n[1] if n else None
+
+
+def sign_in(password):
+    write("username", "201"); write("password", password)
+    tap("eye"); shown = typed("password"); tap("eye")  # Test data only, checks what has really been typed
+    print(f"      typed [{typed('username')}] [{shown}]", flush=True)
+    tap("login")
+
+
 def step(name):
     def wrap(f):
         only = os.environ.get("ONLY")
@@ -156,7 +168,7 @@ def wrong_password():
         n = find("Allow|Allow all|While using the app|İzin ver", 3)
         if n: tap("Allow|Allow all|While using the app|İzin ver")
     shot("01-giris")
-    write("username", "201"); write("password", "wrong"); tap("login")
+    sign_in("wrong")
     time.sleep(6); shot("02-yanlis-sifre")
     assert not registered(), "registered with a wrong password"
     assert find("login", 5), "left the login page"
@@ -164,8 +176,20 @@ def wrong_password():
 
 @step("Login, only with user name & password")
 def login():
-    write("username", "201"); write("password", "test-only"); tap("login")
-    until(registered, 30, "not registered")
+    sign_in("test-only")
+    try:
+        until(registered, 30, "not registered")
+    except AssertionError:
+        shot("02-dogru-sifre"); pass
+        for l in run("adb", "logcat", "-d", timeout=60).splitlines():
+            if re.search(r"auth_info|auth info|Authoriz|SIP/2.0 40|Newly created account|REGISTER sip", l): print("     ", l[33:220])
+        # Is it because of the wrong password entered before?
+        sh(f"pm clear {APP}"); time.sleep(2); open_app()
+        for _ in range(3):
+            if find("username", 12): break
+            if find("grant_all_permissions|skip", 2): tap("skip|grant_all_permissions")
+        sign_in("test-only"); until(registered, 30, "not registered, even without a wrong password before")
+        raise AssertionError("can't log in after a wrong password, only once the app was reset")
     time.sleep(4); shot("03-ana-ekran")
     n = find("Allow|İzin ver", 5)  # Battery optimisation
     if n: tap("Allow|İzin ver")
