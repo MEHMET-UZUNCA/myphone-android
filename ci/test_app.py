@@ -17,15 +17,37 @@ sh = lambda c, timeout=60: run("adb", "shell", c, timeout=timeout)
 ast = lambda c: run("sudo", "asterisk", "-rx", c)
 
 
+def parse(xml):
+    out = []
+    for n in re.findall(r"<node [^>]*>", xml):
+        g = lambda k: html.unescape((re.search(rf' {k}="([^"]*)"', n) or [0, ""])[1])
+        out.append((g("resource-id").split("/")[-1], g("text"), g("content-desc"), list(map(int, re.findall(r"\d+", g("bounds"))))))
+    return out
+
+
+fast = None
+
+
+def in_call(yes):
+    """`uiautomator dump` waits for the screen to stop changing, it never does during a call because of the timer.
+    uiautomator2 doesn't. Both can't run at the same time."""
+    global fast
+    if yes and not fast:
+        import uiautomator2
+        fast = uiautomator2.connect()
+        fast.settings["wait_timeout"] = 5
+        t = time.time(); print(f"      {len(nodes())} items on screen, read in {time.time() - t:.1f} s")
+    elif fast and not yes:
+        fast.stop_uiautomator(); fast = None; time.sleep(2)
+
+
 def nodes(windows=""):
     """Only the active window by default. Notifications displayed above it are in another one."""
+    if fast:
+        return parse(fast.dump_hierarchy())
     for _ in range(4):
         if "dumped to" in sh(f"uiautomator dump {windows} /data/local/tmp/u.xml 2>&1", 30):
-            out = []
-            for n in re.findall(r"<node [^>]*>", sh("cat /data/local/tmp/u.xml")):
-                g = lambda k: html.unescape((re.search(rf' {k}="([^"]*)"', n) or [0, ""])[1])
-                out.append((g("resource-id").split("/")[-1], g("text"), g("content-desc"), list(map(int, re.findall(r"\d+", g("bounds"))))))
-            return out
+            return parse(sh("cat /data/local/tmp/u.xml"))
         time.sleep(1)
     return []
 
@@ -224,7 +246,7 @@ def outgoing():
     tap("call|Ara|call_label")
     until(lambda: state() == "Up", 15, "not connected")
     time.sleep(2); shot("07-gorusme")
-    audio()
+    audio(); in_call(True)
     try:
         tap("numpad", 4)
     except AssertionError:
@@ -250,12 +272,13 @@ def transfer():
     if not find("transfer", 3): tap("call_actions_handle", 5)
     tap("transfer", 6); time.sleep(3); shot("10-aktarma")
     tap("İpek Aydın", 10); time.sleep(2); shot("11-aktarma-onay")
+    print("      transfer screen:", ", ".join(t for n in nodes() for t in n[:3] if t)[:500])
     n = find("confirm|Aktar|Onayla|ok", 5)
     if n: tap("confirm|Aktar|Onayla|ok")
     until(lambda: log("TEST transferred"), 15, "the PBX hasn't received the transfer")
 
 
-hang_up()
+hang_up(); in_call(False)
 
 
 @step("Incoming call, app is displayed")

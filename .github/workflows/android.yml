@@ -48,6 +48,7 @@ jobs:
       - name: Test PBX
         run: |
           sudo apt-get update -q > /dev/null; sudo apt-get install -y -q asterisk dnsmasq > /dev/null
+          pip install -q --break-system-packages uiautomator2 2>&1 | tail -2
           sudo cp ci/pjsip.conf ci/extensions.conf /etc/asterisk/
           printf '[general]\n[logfiles]\nfull => notice,warning,error,verbose\n' | sudo tee /etc/asterisk/logger.conf > /dev/null
           sudo systemctl restart asterisk; sleep 5; sudo asterisk -rx 'core set verbose 3'; sudo asterisk -rx 'core show version'; sudo asterisk -rx 'pjsip show endpoints' | tail -8
