@@ -116,6 +116,19 @@ def ring_and_answer(name):
     call_app(); rings(); time.sleep(2); shot(name); answered_from_screen(); hang_up()
 
 
+def open_app():
+    sh(f"am start -W -n $(cmd package resolve-activity --brief {APP} | tail -1)")
+    time.sleep(2)
+
+
+def write(field, text):
+    tap(field)
+    sh("input keyevent 123" + " 67" * 20)  # End, then delete what is there
+    sh(f"input text {text}"); time.sleep(1)
+    if "mInputShown=true" in sh("dumpsys input_method"):
+        sh("input keyevent BACK"); time.sleep(1)
+
+
 def step(name):
     def wrap(f):
         only = os.environ.get("ONLY")
@@ -126,7 +139,7 @@ def step(name):
         except Exception as e:
             FAILED.append(name); print("FAIL ", name, "-", e, flush=True)
             shot("hata-" + f.__name__)
-            ast("channel request hangup all"); sh("input keyevent HOME"); time.sleep(2)
+            ast("channel request hangup all"); shot("hata-" + f.__name__ + "-son"); sh("input keyevent HOME"); time.sleep(2)
         return f
     return wrap
 
@@ -136,14 +149,14 @@ os.makedirs("out", exist_ok=True)
 
 @step("Wrong password is refused")
 def wrong_password():
-    sh(f"am start -W -n $(cmd package resolve-activity --brief {APP} | tail -1)")
+    open_app()
     for _ in range(3):
-        if find("sip_identity", 12): break
+        if find("username", 12): break
         if find("grant_all_permissions", 2): tap("grant_all_permissions")
         n = find("Allow|Allow all|While using the app|İzin ver", 3)
         if n: tap("Allow|Allow all|While using the app|İzin ver")
     shot("01-giris")
-    tap("sip_identity"); sh("input text 201"); tap("password"); sh("input text wrong"); sh("input keyevent BACK"); tap("login")
+    write("username", "201"); write("password", "wrong"); tap("login")
     time.sleep(6); shot("02-yanlis-sifre")
     assert not registered(), "registered with a wrong password"
     assert find("login", 5), "left the login page"
@@ -151,15 +164,20 @@ def wrong_password():
 
 @step("Login, only with user name & password")
 def login():
-    tap("password"); sh("input keycombination 113 29"); sh("input keyevent DEL"); sh("input text test-only"); sh("input keyevent BACK"); tap("login")
+    write("username", "201"); write("password", "test-only"); tap("login")
     until(registered, 30, "not registered")
     time.sleep(4); shot("03-ana-ekran")
     n = find("Allow|İzin ver", 5)  # Battery optimisation
     if n: tap("Allow|İzin ver")
 
 
+if FAILED and not registered():
+    print("Not logged in, nothing else can be tested"); sys.exit(1)
+
+
 @step("Company directory & Casino filter")
 def directory():
+    open_app()
     if find("contacts", 5): tap("contacts")
     assert find("Ayşe Yılmaz", 30), "directory isn't displayed"
     shot("04-rehber"); tap("Casino"); time.sleep(2)
@@ -170,6 +188,8 @@ def directory():
 
 @step("Outgoing call, audio in both directions, digits")
 def outgoing():
+    open_app()
+    if not find("Mehmet Şahin", 5): tap("contacts")
     tap("Mehmet Şahin"); time.sleep(2); shot("06-kisi")
     tap("call|Ara|call_label")
     until(lambda: state() == "Up", 15, "not connected")
@@ -210,6 +230,7 @@ hang_up()
 
 @step("Incoming call, app is displayed")
 def foreground():
+    open_app()
     ring_and_answer("12-gelen-acik")
 
 
