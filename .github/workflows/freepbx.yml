@@ -27,7 +27,7 @@ jobs:
       - name: FreePBX & Asterisk ${{ matrix.asterisk }}
         run: |
           docker exec pbx bash -c 'wget -q https://raw.githubusercontent.com/FreePBX/sng_freepbx_debian_install/master/sng_freepbx_debian_install.sh -O /root/install.sh'
-          docker exec -e ASTVERSION=${{ matrix.asterisk }} -e DEBIAN_FRONTEND=noninteractive pbx bash /root/install.sh --skipversion --opensourceonly --nochrony > install.log 2>&1 || { tail -40 install.log; docker exec pbx bash -c 'tail -60 /var/log/pbx/*.log'; exit 1; }
+          docker exec -e ASTVERSION=${{ matrix.asterisk }} -e DEBIAN_FRONTEND=noninteractive pbx bash /root/install.sh --skipversion --nochrony > install.log 2>&1 || { tail -40 install.log; docker exec pbx bash -c 'tail -60 /var/log/pbx/*.log'; exit 1; }
           tail -15 install.log
       - name: Test MyPhone module
         run: |
