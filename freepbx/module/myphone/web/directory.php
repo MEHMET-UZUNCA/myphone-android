@@ -8,6 +8,7 @@
  *   Company    -> Otel / Casino
  *   Department -> Resepsiyon, Slot, ...
  *   Cell phone, email, title. All of these may be synchronized from Active Directory.
+ * and from Microsoft Entra ID when it is configured, which comes first (see cloud.php).
  * Extensions without a User Manager entry are listed without company nor department.
  */
 
@@ -45,6 +46,22 @@ try {
         }
         foreach (['company' => 'company', 'department' => 'department', 'title' => 'title', 'email' => 'email', 'mobile' => 'cell'] as $field => $source) {
             $contacts[$number][$field] = trim((string)($user[$source] ?? ''));
+        }
+    }
+
+    $cloud = $freepbx->Config->get('ASTVARLIBDIR') . '/myphone-cloud.json';
+    foreach (is_file($cloud) ? (array)json_decode((string)file_get_contents($cloud), true) : [] as $number => $person) {
+        if (!isset($contacts[$number])) {
+            continue; // Extension was deleted in the meantime
+        }
+        if (!$person['enabled']) {
+            unset($contacts[$number]); // Has left the company
+            continue;
+        }
+        foreach (['name', 'company', 'department', 'title', 'email', 'mobile'] as $field) {
+            if ($person[$field] !== '') {
+                $contacts[$number][$field] = $person[$field];
+            }
         }
     }
 

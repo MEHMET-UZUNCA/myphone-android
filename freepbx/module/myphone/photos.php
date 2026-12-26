@@ -1,17 +1,20 @@
 #!/usr/bin/env php
 <?php
 /*
- * MyPhone - pictures of the people in the directory, for photo.php. Runs every hour, or by hand:
+ * MyPhone - pictures of the people in the directory, for photo.php, and people from the cloud. Runs every hour, or by hand:
  *   php /var/www/html/admin/modules/myphone/photos.php
  *
  * User Manager copies everything from Active Directory but pictures, so they are read there with the same settings
  * (thumbnailPhoto, the one displayed by Outlook & Teams). People without any get the one uploaded in User Management.
+ * If /etc/asterisk/myphone-cloud.ini exists, people & pictures of Microsoft Entra ID come first, see cloud.php
  */
 if (PHP_SAPI !== 'cli') {
     exit;
 }
 $bootstrap_settings = ['freepbx_auth' => false];
 require getenv('MYPHONE_FREEPBX_CONF') ?: '/etc/freepbx.conf';
+
+require __DIR__ . '/cloud.php';
 
 const PICTURE_SIZE = 320;
 
@@ -87,6 +90,37 @@ if (!is_dir($folder) && !mkdir($folder, 0750)) {
 
 $found = [];
 $complete = true;
+
+$settingsFile = getenv('MYPHONE_CLOUD_INI') ?: '/etc/asterisk/myphone-cloud.ini';
+$peopleFile = $freepbx->Config->get('ASTVARLIBDIR') . '/myphone-cloud.json';
+if (is_file($settingsFile)) {
+    try {
+        $settings = parse_ini_file($settingsFile, false, INI_SCANNER_RAW);
+        if (!$settings) {
+            throw new Exception("can't read $settingsFile");
+        }
+        $cloud = new MyPhoneCloud($settings);
+        $extensions = $freepbx->Database->query('SELECT extension FROM users')->fetchAll(\PDO::FETCH_COLUMN);
+        $people = $cloud->people(array_map('strval', $extensions));
+        $json = json_encode($people, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR | JSON_FORCE_OBJECT);
+        if (file_put_contents("$peopleFile.tmp", $json) !== strlen($json) || !chmod("$peopleFile.tmp", 0640) || !rename("$peopleFile.tmp", $peopleFile)) {
+            throw new Exception("can't write $peopleFile");
+        }
+        echo 'MyPhone: ' . count($people) . " people from the cloud\n";
+        foreach ($people as $number => $person) {
+            $picture = $person['enabled'] ? $cloud->picture($person['id']) : null;
+            if ($picture !== null) {
+                $found[$number] = $picture;
+            }
+        }
+    } catch (\Throwable $e) {
+        $complete = false; // Keeps the people & pictures already there
+        fwrite(STDERR, "MyPhone: cloud: {$e->getMessage()}\n");
+    }
+} elseif (is_file($peopleFile)) {
+    unlink($peopleFile);
+}
+
 foreach ($freepbx->Userman->getAllDirectories() as $directory) {
     $driver = strtolower($directory['driver']);
     if (!$directory['active'] || !in_array($driver, ['msad', 'msad2'], true)) {
@@ -98,7 +132,7 @@ foreach ($freepbx->Userman->getAllDirectories() as $directory) {
         foreach ($freepbx->Userman->getAllUsers($directory['id']) as $user) {
             $number = (string)($user['default_extension'] ?? '');
             $picture = $pictures[mb_strtolower((string)$user['username'])] ?? null;
-            if ($picture !== null && ctype_digit($number)) {
+            if ($picture !== null && ctype_digit($number) && !isset($found[$number])) {
                 $found[$number] = $picture;
             }
         }

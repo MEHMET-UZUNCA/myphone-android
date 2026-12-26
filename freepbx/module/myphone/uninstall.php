@@ -9,3 +9,4 @@ FreePBX::Job()->removeAllByModule('myphone');
 $photos = FreePBX::Config()->get('ASTVARLIBDIR') . '/myphone-photos';
 array_map('unlink', glob("$photos/*.jpg"));
 @rmdir($photos);
+@unlink(FreePBX::Config()->get('ASTVARLIBDIR') . '/myphone-cloud.json');

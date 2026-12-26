@@ -62,6 +62,7 @@ if [ $AD = 0 ]; then
   pkill -f 'samba -F' ; sleep 2; runuser -u asterisk -- php /var/www/html/admin/modules/myphone/photos.php > $W/x 2>&1; cat $W/x
   [ -s /var/lib/asterisk/myphone-photos/204.jpg ]; ok $? "pictures are kept when Active Directory is unreachable"
 else ok 1 "Active Directory"; fi
+bash cloud.sh $W || ok 1 "Cloud"
 fwconsole job --list 2>&1 | grep -i myphone; ok $? "pictures are updated every hour"
 TOK=$(printf 'ab%.0s' $(seq 32))
 web - "push:201:T:prod:$TOK" -d "environment=prod&token=$TOK" http://127.0.0.1/myphone/push-token.php > $W/x; cat $W/x; has 'HTTP 200' $W/x "phone is remembered"

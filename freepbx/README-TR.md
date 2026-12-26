@@ -54,11 +54,48 @@ Bilgiler elle girilmek yerine AD'den gelebilir. **Admin → User Management → 
 - **User object filter**: yalnızca dahilisi olan ve kapatılmamış hesapları alır:
   `(&(objectCategory=Person)(sAMAccountName=*)(ipPhone=*)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))`
 - **Create Missing Extensions** seçilirse AD'de `ipPhone` yazılan kişinin dahilisi kendiliğinden açılır.
-  İşten ayrılanın dahilisi ise silinmez: rehberden düşer, dahilisini siz kapatırsınız.
+  İşten ayrılanın dahilisi silinmez: AD bilgileri gider, dahili ise FreePBX'teki adıyla rehberde kalır.
+  Dahiliyi santralden silince rehberden de çıkar.
 - AD'de resmi olmayan kişi için User Management ekranında yüklenen resim kullanılır. Resimler saatte bir yenilenir.
   Hemen yenilemek için: `php /var/www/html/admin/modules/myphone/photos.php`
 - GSM numaralarını bütün personel görür. İstenmiyorsa **User Cell Phone attribute** alanını boş bırakın.
 - Giriş şifresi AD şifresi değildir, dahilinin *Secret* değeridir.
+
+### Buluttaki AD ile: Microsoft Entra ID / Microsoft 365 (isteğe bağlı)
+Asıl kayıtlar Microsoft'ta kalır. Santral saatte bir yalnızca okur ve rehber için küçük bir kopya tutar; böylece internet
+kesilince rehber çalışmaya devam eder. Santrala dışarıdan port açılmaz, bağlantıyı santral kurar.
+
+1. **entra.microsoft.com → App registrations → New registration**: ad `MyPhone rehber`, *Single tenant*.
+2. **API permissions → Add → Microsoft Graph → Application permissions → `User.Read.All`**, sonra **Grant admin consent**.
+   Başka izin vermeyin. Bu izin yalnızca kişileri ve resimlerini okur, hiçbir şeyi değiştiremez.
+3. **Certificates & secrets → New client secret**. *Value* bir kez gösterilir, kimseye göndermeyin. Süresi dolmadan
+   yenilenmelidir; takviminize yazın.
+4. Santralde `/etc/asterisk/myphone-cloud.ini` dosyasını oluşturun (ilk iki değer uygulamanın *Overview* sayfasında):
+
+        tenant_id=DIRECTORY_TENANT_ID
+        client_id=APPLICATION_CLIENT_ID
+        client_secret="SECRET_VALUE"
+
+        chown asterisk:asterisk /etc/asterisk/myphone-cloud.ini && chmod 600 /etc/asterisk/myphone-cloud.ini
+
+5. Deneyin: `runuser -u asterisk -- php /var/www/html/admin/modules/myphone/photos.php`
+
+| Microsoft 365 alanı | Uygulamada |
+|---|---|
+| Office phone (`businessPhones`) | Dahili (**kişiyi dahilisine bağlar**): `301`, `Dahili 301` veya `+90 392 000 00 00 x301` |
+| Display name, Email, Job title | Ad, e-posta, unvan |
+| Company name | Otel / Casino sekmesi |
+| Department | Departman başlığı |
+| Mobile phone | GSM (boşsa gösterilmez) |
+| Profil resmi | Profil resmi |
+
+- Kişiler şirket içi AD'den buluta eşitleniyorsa (Entra Connect) alanlar yine **şirket içi AD'de** doldurulur, buluta kendiliğinden gider.
+- Office phone başka iş için kullanılıyorsa dahiliyi `extensionAttribute1` ile `extensionAttribute15` arasında bir alana yazın ve
+  dosyaya `extension_field=extensionAttribute1` satırını ekleyin.
+- Dahili önce FreePBX'te açılmış olmalıdır, bu yöntem dahili açmaz. Hesabı kapatılan (*Block sign in*) kişi rehberden düşer,
+  dahilisini siz kapatırsınız.
+- Hem bulut hem User Management ayarlıysa bulut bilgisi önceliklidir. Vazgeçmek için dosyayı silin.
+- Santral dışarıya `login.microsoftonline.com` ve `graph.microsoft.com` adreslerine (443) çıkabilmelidir.
 
 ## 4. MyPhone eklentisi (merkezi rehber + iPhone'da arka planda çalma)
 Santralin konsolunda (root) sırayla çalıştırın. İlk komut eklentiyi bu depodan indirir:
