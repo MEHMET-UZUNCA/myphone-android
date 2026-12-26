@@ -1,7 +1,9 @@
 """Tiny SIP phone. phone.py <ext> <port> [asleep|desk] : asleep = only registers once woken up by fake APNs"""
 import os,socket,sys,re,hashlib,json,time,threading,random
 ext,port,mode=sys.argv[1],int(sys.argv[2]),sys.argv[3]; delay=float(sys.argv[4]) if len(sys.argv)>4 else 1.5
-T0=time.time(); log=lambda *a:print(f"{time.time():.1f} {ext}/{mode}",*a,flush=True)
+T0=time.time()
+# In one write, as several phones share the same log
+log=lambda *a:os.write(1,(" ".join(map(str,(f"{time.time():.1f} {ext}/{mode}",*a)))+"\n").encode())
 md5=lambda s:hashlib.md5(s.encode()).hexdigest(); P=('127.0.0.1',int(os.environ.get('PBX_PORT','5060')))
 s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.bind(('127.0.0.1',port)); n=[0]; cur={}; last={}
 def req(method,uri,to,extra='',body='',auth=None,cseq=None,cid=None):
